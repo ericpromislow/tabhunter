@@ -6,7 +6,13 @@ All notable changes to Tabhunter are documented in this file.
 
 - Placeholder for upcoming changes
 
-## [3.6.12] - 2026-07-15
+## [4.0.0] - 2026-12-16
+
+- New UI simplifies the interface while making advanced functionality more discoverable.
+
+  - Document sub-patterns in the new Help panel.
+
+  - Ensure dark mode works (firefox: system only, chrome: system and browser-specific)
 
 - Change default Windows command sequence from `Ctrl+Shift+S` to `Alt+Shift+S`
 

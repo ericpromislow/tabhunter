@@ -1,0 +1,122 @@
+/* tabpanels.css -- See LICENSE.txt for copyright and license details. */
+/* -*- Mode: css; indent-tab-mode: nil; css-indent-level: 4 -*- */
+
+:root {
+    --color-black: var(--color-text);
+    --color-tab-selected: var(--color-text);
+    --color-beige: var(--color-surface);
+    /*color: var(--color-black);*/
+    /*background-color: var(--color-light);*/
+    /*font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;*/
+    /*line-height: 2;*/
+    /*font-weight: 400;*/
+    /*font-synthesis: none;*/
+    /*text-rendering: optimizeLegibility;*/
+    /*-webkit-font-smoothing: antialiased;*/
+    /*-moz-osx-font-smoothing: grayscale;*/
+}
+
+#tabsDemo {
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+    border-radius: 9px;
+    padding: 5px;
+    overflow: hidden;
+    background: var(--color-surface);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 5%);
+}
+
+/*
+ul#tabsList {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 3rem;
+}
+ul#tabsList  li a.tab {
+    color: var(--color-black);
+    text-underline-offset: 0.5rem;
+}
+*/
+
+/* Panel navigation */
+
+.panel-tabs {
+  display: flex;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  gap: 4px;
+  padding: 2px 4px 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+
+.panel-tabs button {
+  min-height: 30px;
+  max-width: max-content;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 5px 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  white-space: normal;
+}
+
+.panel-tabs button:hover {
+  background: var(--color-control-hover);
+}
+
+.panel-tabs button:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-text));
+  outline-offset: 1px;
+}
+
+.panel-tabs button.active {
+  border-color: color-mix(in srgb, var(--color-accent, var(--color-text)) 30%, transparent);
+  background: var(--color-accent-soft, var(--color-control-hover));
+  color: var(--color-text);
+  font-weight: 650;
+  color: var(--color-tab-selected);
+}
+
+
+button.panelTab.active {
+    /* transform: scale(2); */
+    /* text-decoration-thickness: 0.25rem; */
+}
+
+#tabsContainer {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+}
+
+#tabPanelContainer {
+    flex: 0 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 45vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+#tabPanelContainer > .tab-panel {
+    min-width: 0;
+    max-width: 100%;
+}
