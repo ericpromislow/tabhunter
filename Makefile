@@ -1,5 +1,5 @@
 TARGET=firefox
-VERSION=3.6.12
+VERSION=4.0.0.5
 
 TDIR=build/${TARGET}
 TBDIR=$(TDIR)/build
@@ -7,31 +7,27 @@ ZIPPER=$(TBDIR)/tabhunter-$(TARGET)-$(VERSION).zip
 TDIRS=$(TDIR) $(TDIR)/build $(TDIR)/_locales $(TDIR)/_locales/en $(TDIR)/icons \
 	$(TDIR)/popup $(TDIR)/popup/images $(TDIR)/content
 
-SOURCES=$(TDIR) $(TBDIR) $(TDIR)/_locales $(TDIR)/_locales/en $(TDIR)/icons $(TDIR)/popup \
-		$(TDIR)/_locales/en/messages.json \
-		$(TDIR)/icons/martini-16x16.png \
-		$(TDIR)/icons/martini-24x24.png \
-		$(TDIR)/icons/martini-32x32.png \
-		$(TDIR)/icons/tabhunter-install.png \
-		$(TDIR)/icons/th-128x128.png \
-		$(TDIR)/icons/th-32x32.png \
-		$(TDIR)/icons/th-48x48.png \
-		$(TDIR)/icons/th-96x96.png \
-		$(TDIR)/LICENSE.txt  \
-		$(TDIR)/README.md  \
-		$(TDIR)/build.sh  \
-		$(TDIR)/manifest.json  \
-		$(TDIR)/content/matchText.js \
-		$(TDIR)/popup/jquery-3.5.1.slim.min.js \
-		$(TDIR)/popup/punycode.js \
-		$(TDIR)/popup/prefs.css \
-		$(TDIR)/popup/prefs.html \
-		$(TDIR)/popup/prefs.js \
-		$(TDIR)/popup/images/restore16.svg \
-		$(TDIR)/popup/images/restore24.svg \
-		$(TDIR)/popup/tabhunter.css \
-		$(TDIR)/popup/tabhunter.html \
-		$(TDIR)/popup/tabhunter.js
+SOURCES=$(TDIR) $(TBDIR) $(TDIR)/_locales $(TDIR)/_locales/en		\
+		$(TDIR)/icons $(TDIR)/popup				\
+		$(TDIR)/_locales/en/messages.json			\
+		$(TDIR)/icons/martini-16x16.png				\
+		$(TDIR)/icons/martini-24x24.png				\
+		$(TDIR)/icons/martini-32x32.png				\
+		$(TDIR)/icons/tabhunter-install.png			\
+		$(TDIR)/icons/th-128x128.png				\
+		$(TDIR)/icons/th-32x32.png $(TDIR)/icons/th-48x48.png	\
+		$(TDIR)/icons/th-96x96.png $(TDIR)/LICENSE.txt		\
+		$(TDIR)/README.md $(TDIR)/build.sh			\
+		$(TDIR)/manifest.json $(TDIR)/content/matchText.js	\
+		$(TDIR)/popup/jquery-3.5.1.slim.min.js			\
+		$(TDIR)/popup/punycode.js $(TDIR)/popup/prefs.css	\
+		$(TDIR)/popup/prefs.html $(TDIR)/popup/prefs.js		\
+		$(TDIR)/popup/images/restore16.svg			\
+		$(TDIR)/popup/images/restore24.svg			\
+		$(TDIR)/popup/tabhunter.css				\
+		$(TDIR)/popup/tabhunter.html				\
+		$(TDIR)/popup/tabhunter.js				\
+		$(TDIR)/popup/tabpanels.css
 
 all: build all-firefox all-chrome
 
@@ -123,6 +119,9 @@ $(TDIR)/popup/tabhunter.html: popup/tabhunter.html.erb popup/_prefs.html.erb  Ma
 $(TDIR)/popup/tabhunter.js: popup/tabhunter.js.erb Makefile
 	TARGET=${TARGET} VERSION=${VERSION} erb -T 2 $< > $@
 	node -c $@
+
+$(TDIR)/popup/tabpanels.css: popup/tabpanels.css
+	cp $< $@
 
 $(TDIR)/popup/prefs.html: popup/prefs.html.erb popup/_prefs.html.erb Makefile
 	TARGET=${TARGET} VERSION=${VERSION} erb -T 2 $< > $@

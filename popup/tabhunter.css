@@ -27,6 +27,18 @@ body.dark {
   color: #f9f9fa;
 }
 
+#tabhunter {
+  display: flex;
+  flex-direction: column;
+  font-family: sans-serif;
+  font-size: 14px;
+/*
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+*/
+}
+
 div#form {
     width: 98%;
     /* To see the outline of the form */
@@ -91,16 +103,6 @@ input#command_key.dark:focus {
 .buttondiv {
     margin-top: 3pt;
     font-size: 8pt;
-}
-
-span.hide {
-    display: none;
-    visibility: hidden;
-}
-
-span.show {
-    display: inline;
-    visibility: visible;
 }
 
 div.subarea {
@@ -318,4 +320,10 @@ button.restoreButton > img {
     transform: rotate(-45deg);
     width: 12px;
     height: 12px;
+}
+
+/* New tab-panel tabhunter */
+
+div#tabsContainer {
+    border: 2px orange dashed;
 }

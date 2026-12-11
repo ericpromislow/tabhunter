@@ -1,0 +1,73 @@
+/* tabpanels.css -- See LICENSE.txt for copyright and license details. */
+/* -*- Mode: css; indent-tab-mode: nil; css-indent-level: 4 -*- */
+
+:root {
+    --color-pink: #f06c9b;
+    --color-black: #1c2320;
+    --color-beige: #ece9ea;
+    /*color: var(--color-black);*/
+    /*background-color: var(--color-light);*/
+    /*font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;*/
+    /*line-height: 2;*/
+    /*font-weight: 400;*/
+    /*font-synthesis: none;*/
+    /*text-rendering: optimizeLegibility;*/
+    /*-webkit-font-smoothing: antialiased;*/
+    /*-moz-osx-font-smoothing: grayscale;*/
+}
+
+#tabsDemo {
+    display: flex;
+    justify-content: center;
+    /* border: 1px solid var(--color-beige); */
+    border: 2px solid red;
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+}
+
+/*
+ul#tabsList {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 3rem;
+}
+ul#tabsList  li a.tab {
+    color: var(--color-black);
+    text-underline-offset: 0.5rem;
+}
+*/
+
+/* Panel navigation */
+
+.panel-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  padding: 2px 6px;
+  border-bottom: 1px solid #aaa;
+}
+
+.panel-tabs button {
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel-tabs button.active {
+  border: 1px solid #aaa;
+  border-bottom-color: transparent;
+  border-radius: 4px 4px 0 0;
+  background: #fff;
+  font-weight: bold;
+}
+
+
+[aria-selected="true"] {
+    color: var(--color-pink);
+    /* transform: scale(2); */
+    /* text-decoration-thickness: 0.25rem; */
+}
