@@ -18,11 +18,14 @@
 
 #tabsDemo {
     display: flex;
-    justify-content: center;
-    /* border: 1px solid var(--color-beige); */
-    border: 2px solid red;
-    border-radius: 1.25rem;
-    padding: 1.25rem;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    padding: 2px;
+    overflow: hidden;
 }
 
 /*
@@ -44,17 +47,21 @@ ul#tabsList  li a.tab {
 .panel-tabs {
   display: flex;
   flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
   gap: 2px;
   padding: 2px 6px;
   border-bottom: 1px solid #aaa;
 }
 
 .panel-tabs button {
+  min-width: 0;
   padding: 3px 9px;
   border: 1px solid transparent;
   background: transparent;
   font: inherit;
   cursor: pointer;
+  white-space: normal;
 }
 
 .panel-tabs button.active {
@@ -70,4 +77,30 @@ ul#tabsList  li a.tab {
     color: var(--color-pink);
     /* transform: scale(2); */
     /* text-decoration-thickness: 0.25rem; */
+}
+
+#tabsContainer {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+}
+
+#tabPanelContainer {
+    flex: 0 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 45vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+#tabPanelContainer > .tab-panel {
+    min-width: 0;
+    max-width: 100%;
 }

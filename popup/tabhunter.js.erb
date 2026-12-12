@@ -63,6 +63,19 @@ var tabIDsForSearching; // Array of [tabID, item index]
 var searchTextProgressBar, searchTextPauseButton, searchTextCancelButton;
 var searchTextPauseNow, searchTextCancelNow, currentSearcher;
 
+function setListScrollbarHeight(list) {
+    let scrollbar = document.createElement("div");
+    scrollbar.style.cssText = "position: absolute; left: -10000px; top: -10000px; width: 100px; height: 100px; overflow: scroll;";
+    let content = document.createElement("div");
+    content.style.width = "200px";
+    content.style.height = "1px";
+    scrollbar.appendChild(content);
+    document.body.appendChild(scrollbar);
+    let scrollbarHeight = scrollbar.offsetHeight - scrollbar.clientHeight;
+    document.body.removeChild(scrollbar);
+    list.style.setProperty("--list-horizontal-scrollbar-height", scrollbarHeight + "px");
+}
+
 function init() {
     var list = document.getElementById("list");
     mainPattern = document.getElementById("pattern");
@@ -71,6 +84,7 @@ function init() {
     g_activeTab = -1;
 
     tablist = list;
+    setListScrollbarHeight(list);
 
     mainPattern.addEventListener("input", onPatternChanged, false);
     searchTextField.addEventListener("input", onSearchTextFieldChanged, false);
