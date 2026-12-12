@@ -32,11 +32,14 @@
         <div id="tabsDemo">
           <div id="tabsContainer">
             <nav class="panel-tabs" id="panelTabsList" aria-label="Tabhunter panels">
-              <button class="active panelTab" id="Actions" data-panel="organize">Hunt</button>
-              <button class="panelTab" id="Move" data-panel="organize">Move</button>
-              <button class="panelTab" id="SearchText" data-panel="search">Search</button>
-              <button class="panelTab" id="Discard" data-panel="operations">Discard</button>
-              <button class="panelTab" id="Prefs" data-panel="preferences">Preferences</button>
+	    <!-- tabindex explained at
+	         https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex
+		 -->
+              <button class="active panelTab" id="Actions" tabindex="0" data-panel="organize">Hunt</button>
+              <button class="panelTab" id="Move" tabindex="0" data-panel="organize">Move</button>
+              <button class="panelTab" id="SearchText" tabindex="0" data-panel="search">Search</button>
+              <button class="panelTab" id="Discard" tabindex="0" data-panel="operations">Discard</button>
+              <button class="panelTab" id="Prefs" tabindex="0" data-panel="preferences">Preferences</button>
             </nav>
 <!--
             <ul id="tabsList" role="tablist">

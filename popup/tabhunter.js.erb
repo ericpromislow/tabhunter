@@ -2012,7 +2012,13 @@ function initTabs() {
 	    return;
 
 	}
+	if (index === 0) {
+	    tabButton.setAttribute("aria-selected", "true");
+	} else {
+	    tabPanel.setAttribute("hidden", "");
+	}
 	tabButton.addEventListener("click", function (e) {
+	    console.log(`QQQ: >> tab-button click`);
 	    const clickedTab = e.target;
 
 	    // If null, aka we didn't actually click on the tab link then just return and do nothing
@@ -2020,23 +2026,9 @@ function initTabs() {
 
 	    e.preventDefault();
 	    setActiveTab(clickedTab);
+	    console.log(`QQQ: << tab-button click`);
 	});
-	if (index === 0) {
-	    tabButton.setAttribute("aria-selected", "true");
-	} else {
-	    tabButton.setAttribute("tabindex", "-1"); //guidelines of how accessible tab system should work
-	    tabPanel.setAttribute("hidden", "");
-	}
     });
-
-    //guidelines of how accessible tab system should work
-    tabPanels.forEach((panel) => {
-	panel.setAttribute("tabindex", "0");
-    });
-}
-
-function checkTabButtons() {
-
 }
 
 function setActiveTab(clickedTab) {
@@ -2048,8 +2040,6 @@ function setActiveTab(clickedTab) {
 	return;
     }
     selectedTab.setAttribute("aria-selected", false);
-    selectedTab.setAttribute("tabindex", "-1");
-
     selectedPanel.setAttribute("hidden", true);
 
     idx = tabButtons.findIndex((elt) => elt == clickedTab);
@@ -2062,11 +2052,8 @@ function setActiveTab(clickedTab) {
     selectedPanel = tabPanels[selectedTabIndex];
 
     selectedTab.setAttribute("aria-selected", true);
-    selectedTab.setAttribute("tabindex", "0");
-    // selectedTab.focus();
 
     if (selectedTab.id == "Move") {
-	console.log(`QQQ: Clicked on the move tab`);
 	populateWindowPicker();
 <% if ENV['TARGET'] == 'firefox' %>
         if (!g_bookmarkList) {
@@ -2075,7 +2062,6 @@ function setActiveTab(clickedTab) {
 	}
 <% end %>
     }
-
     selectedPanel.removeAttribute("hidden");
 }
 
