@@ -11,7 +11,6 @@
     <script src="browser-polyfill.min.js"></script>
 <% end %>
     <script src="punycode.js"></script>
-    <script src="tabpanels.js"></script>
     <script src="tabhunter.js"></script>
     <script src="prefs.js"></script>
   </head>
@@ -93,7 +92,7 @@
                 aria-labelledby="tabMovePanel"
                 role="tabpanel"
               >
-                <div id="moveToWindowArea" class="buttondiv hide subarea">
+                <div id="moveToWindowArea" class="buttondiv">
                   <div id="moveToWindowContainer" >
                     <select name="windowList" id="windowList"></select>
                     <button type="button" class="button" id="doMoveToWindow">Move the Tabs</button>
@@ -113,7 +112,7 @@
                 aria-labelledby="tabSearchTextPanel"
                 role="tabpanel"
               >
-                <div id="searchTextArea" class="buttondiv hide subarea">
+                <div id="searchTextArea" class="buttondiv">
                   <fieldset>
                     <legend>Search text in tabs</legend>
                     <div>

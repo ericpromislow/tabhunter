@@ -1517,7 +1517,7 @@ function onSearchTextAreaChanged(mutationList, observer) {
 }
 
 function showWindowMover() {
-    //TODO: If we're going form 'pattern' to 'more', do the end-pattern restore stuff
+    //TODO: If we are going form 'pattern' to 'more', do the end-pattern restore stuff
     /* TODO: drop
     moveToWindowButton.removeEventListener("mouseup", showWindowMover, false);
     moveToWindowButton.addEventListener("mouseup", hideWindowMover, false);
@@ -2051,6 +2051,17 @@ function setActiveTab(clickedTab) {
     selectedTab.setAttribute("tabindex", "0");
     // selectedTab.focus();
 
+    if (selectedTab.id == "Move") {
+	console.log(`QQQ: Clicked on the move tab`);
+	populateWindowPicker();
+<% if ENV['TARGET'] == 'firefox' %>
+        if (!g_bookmarkList) {
+	    // Watch out -- this one is async
+            populateBookmarkPicker();
+	}
+<% end %>
+    }
+
     selectedPanel.removeAttribute("hidden");
 }
 
@@ -2061,6 +2072,111 @@ function moveTabLeft() {
 function moveTabRight() {
     setActiveTab(tabButtons[(selectedTabIndex + selectedTabsSize - 1) % selectedTabsSize]);
 }
+
+
+function populateWindowPicker() {
+    try {
+    while (selectWindowTargetWidget.lastChild) {
+        selectWindowTargetWidget.removeChild(selectWindowTargetWidget.lastChild);
+    }
+    var i = 0;
+    for (var windowInfo of g_windowInfoArray) {
+        i += 1;
+        let optionElement = document.createElement("option");
+        optionElement.value = windowInfo.id;
+        optionElement.text = `[${i}] ${getWindowTitle(windowInfo)}`;
+        if (i == 1) {
+            optionElement.selected = true;
+        }
+        selectWindowTargetWidget.appendChild(optionElement);
+    }
+    } catch(ex) { console.log(ex); }
+}
+
+function getWindowTitle(windowInfo) {
+<% if ENV['TARGET'] == 'firefox' %>
+    return windowInfo.title;
+<% else %>
+    return windowInfo.tabs[0].title
+<% end %>
+}
+
+<% if ENV['TARGET'] == 'firefox' %>
+function populateBookmarkPicker() {
+    try {
+        g_bookmarkList = [];
+        var i = 0;
+        let extractTitlesFromItem = function(bookmarkItem, parentPath) {
+            if (bookmarkItem.type != "folder") {
+                return;
+            }
+            var fullPath;
+            var nextPath;
+            if (bookmarkItem.title) {
+                i += 1;
+                fullPath = parentPath + bookmarkItem.title;
+                nextPath = fullPath + "/";
+                let optionElement = document.createElement("option");
+                optionElement.value = bookmarkItem.id;
+                optionElement.text = `[${i}] ${fullPath}`;
+                if (i == 1) {
+                    optionElement.selected = true;
+                }
+                selectBookmarkTargetWidget.appendChild(optionElement);
+                g_bookmarkList.push(bookmarkItem.title);
+            } else {
+                nextPath = parentPath;
+            }
+                
+            if (bookmarkItem.children) {
+                for (var child of bookmarkItem.children) {
+                    extractTitlesFromItem(child, nextPath);
+                }
+            }
+        };
+        let getBookmarkTree = function(items) {
+            extractTitlesFromItem(items[0], "");
+        }
+        let reportErr = function(err) {
+            console.log("tabhunter: error getting bookmarks: " + err);
+        };
+        browser.bookmarks.getTree().then(getBookmarkTree, reportErr);
+    } catch(ex) { console.log(ex); }
+}
+
+function doMoveToBookmarkButton() {
+    try {
+    let options = selectBookmarkTargetWidget.selectedOptions;
+    if (options.length == 0) {
+        alert("No target bookmark to move tabs to");
+        return;
+    }
+    let targetBookmarkID = options.item(0).value;
+    let selectedItems = getSelectedItemsJQ();
+    let itemsToMove = selectedItems.map(function(selectedItem) { return items[selectedItem.actualIndex]; });
+    let urls = itemsToMove.map(function(item) { return item.searchableUrl; });
+        let index = -1;
+        var reportErr, moveNextURL;
+    reportErr = function(err) {
+        console.log("tabhunter: error creating bookmark: " + err);
+    };
+    moveNextURL = function(newBookmark) {
+        if (index >= urls.length - 1) {
+            let s = `Moved ${pluralize(urls.length, "tab")} to bookmark ${options.item(0).text}`;
+            setStatusBarMessage(s);
+            return;
+        }
+        index += 1;
+        browser.bookmarks.create({
+            parentId: targetBookmarkID,
+            url: urls[index]
+        }).then(moveNextURL, reportErr);
+    };
+    moveNextURL(null);
+    } catch(ex) { console.log(ex); }
+}
+<% end %>
+
 
 <% end %>
 
