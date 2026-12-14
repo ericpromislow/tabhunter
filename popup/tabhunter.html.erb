@@ -36,6 +36,7 @@
 	         https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex
 		 -->
               <button class="active panelTab" id="Actions" tabindex="0" data-panel="organize">Hunt</button>
+              <button class="panelTab" id="Sort" tabindex="0" data-panel="organize">Sort</button>
               <button class="panelTab" id="Move" tabindex="0" data-panel="organize">Move</button>
               <button class="panelTab" id="SearchText" tabindex="0" data-panel="search">Search</button>
               <button class="panelTab" id="Discard" tabindex="0" data-panel="operations">Discard</button>
@@ -45,6 +46,9 @@
             <ul id="tabsList" role="tablist">
               <li role="presentation">
                 <a class="tab" id="tabActions" href="#tabActionsPanel" role="tab">Actions</a>
+              </li>
+              <li role="presentation">
+                <a class="tab" id="tabSort" href="#tabSortPanel" role="tab">Sort</a>
               </li>
               <li role="presentation">
                 <a class="tab" id="tabMove" href="#tabMovePanel" role="tab">Move</a>
@@ -77,17 +81,44 @@
                     <input type="checkbox" class="xbutton" name="showAudio" id="showAudio" value="showAudio" />
                     <label class="checkbox" for="showAudio">Audio Only</label>
                   </span>
-<!--
-                  <button type="button" class="button" id="moveToWindow">
-                    <span id="showMoreActions" class="show">&darr;</span><span id="hideMoreActions" class="hide">&uarr;</span>More ...
-                  </button>
-                  <button type="button" class="button" id="showSearchTextPanel">
-                    <span id="showSearchText" class="show">&darr;</span><span id="hideSearchText" class="hide">&uarr;</span>Search Text in Tabs ...
-                  </button>
--->
                   <button type="button" class="button" id="selectAllButton">Select All</button>
                 </div><!-- div#buttons -->
               </div><!-- div.tab-panel#tabActionsPanel -->
+
+              <div
+                class="tab-panel"
+                id="tabSortPanel"
+                aria-labelledby="tabSortPanel"
+                role="tabpanel"
+              >
+               <fieldset>
+                <legend>Sort by...</legend>
+                <input type="radio" id="sortByTitle" name="sortBy"
+                       value="Title" checked />
+                <label for="sortByTitle">Title</label>
+                <input type="radio" id="sortByURL" name="sortBy"
+                       value="URL" />
+                <label for="sortByURL">URL</label>
+                <input type="radio" id="sortByPosition" name="sortBy"
+                       value="Position" />
+                <label for="sortByPosition">Window/Tab</label>
+<% if ENV['TARGET'] == 'firefox' %>
+                <input type="radio" id="sortByNeglect" name="sortBy"
+                       value="Neglect" />
+                <label for="sortByNeglect">Neglect</label>
+<% end %>
+                <br />
+                <button type="button" class="restoreButton"
+                        title="Restore Setting"
+                        id="restoreSortByReverseButton">
+                  <img alt="Restore SortByReverse setting" id="restoreSortByReverseImg" />
+                </button>
+                <input type="checkbox" class="xbutton" name="sortByReverse" id="sortByReverse"
+                       value="false"
+                       />
+                <label for="sortByReverse">Reverse Sort</label>
+               </fieldset>
+             </div><!-- div.tab-panel#tabSortPanel -->
 
               <div
                 class="tab-panel"

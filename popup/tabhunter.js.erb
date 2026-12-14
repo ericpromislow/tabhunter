@@ -708,7 +708,16 @@ function processArrowKey_aux(event) {
 	$("ul li").removeClass('selected');
     }
     if (li.addClass) {
-	li.classList.addClass("selected");
+	try {
+	    li.classList.addClass("selected");
+	} catch(e1) {
+	    console.log(`QQQ: error in classList.addClass: ${e}`);
+	}
+	try {
+	    li.classList.add("selected");
+	} catch(e2) {
+	    console.log(`QQQ: error in classList.add: ${e}`);
+	}
     } else {
 	li.setAttribute("class", "selected");
     }
@@ -1442,12 +1451,12 @@ function onMainPatternMouseDown(event) {
 function disableSearchWidgets() {
     mainPattern.readOnly = true;
     mainPattern.addEventListener('mouseup', onMainPatternMouseDown, false);
-    showAudioButton.disabled = true;
+//    showAudioButton.disabled = true;
 }
 
 function enableSearchWidgets() {
     mainPattern.readOnly = false;
-    showAudioButton.disabled = false;
+//    showAudioButton.disabled = false;
     mainPattern.removeEventListener('mouseup', onMainPatternMouseDown, false);
 }
 
@@ -1506,6 +1515,10 @@ async function prepareForSearching() {
 
 function hideSearchTextArea() {
     $("div#searchTextArea").removeClass("show").addClass("hide");
+}
+
+function leaveSearchTextPanel() {
+    doHideSearchTextAreaDependencies();
 }
 
 function doHideSearchTextAreaDependencies() {
@@ -2014,6 +2027,7 @@ function initTabs() {
 	}
 	if (index === 0) {
 	    tabButton.setAttribute("aria-selected", "true");
+	    tabButton.classList.add("active");
 	} else {
 	    tabPanel.setAttribute("hidden", "");
 	}
@@ -2039,7 +2053,11 @@ function setActiveTab(clickedTab) {
 	console.log("Tabhunter: You ain't goin nowhere")
 	return;
     }
+    if (selectedTab.id == "SearchText") {
+	leaveSearchTextPanel();
+    }
     selectedTab.setAttribute("aria-selected", false);
+    selectedTab.classList.remove("active");
     selectedPanel.setAttribute("hidden", true);
 
     idx = tabButtons.findIndex((elt) => elt == clickedTab);
@@ -2052,6 +2070,7 @@ function setActiveTab(clickedTab) {
     selectedPanel = tabPanels[selectedTabIndex];
 
     selectedTab.setAttribute("aria-selected", true);
+    selectedTab.classList.add("active");
 
     if (selectedTab.id == "Move") {
 	populateWindowPicker();
@@ -2061,6 +2080,8 @@ function setActiveTab(clickedTab) {
             populateBookmarkPicker();
 	}
 <% end %>
+    } else if (selectedTab.id == "SearchText") {
+	showSearchTextArea();
     }
     selectedPanel.removeAttribute("hidden");
 }

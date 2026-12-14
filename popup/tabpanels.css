@@ -2,8 +2,8 @@
 /* -*- Mode: css; indent-tab-mode: nil; css-indent-level: 4 -*- */
 
 :root {
-    --color-pink: #f06c9b;
     --color-black: #1c2320;
+    --color-tab-selected: var(--color-black);
     --color-beige: #ece9ea;
     /*color: var(--color-black);*/
     /*background-color: var(--color-light);*/
@@ -70,11 +70,11 @@ ul#tabsList  li a.tab {
   border-radius: 4px 4px 0 0;
   background: #fff;
   font-weight: bold;
+  color: var(--color-tab-selected);
 }
 
 
-[aria-selected="true"] {
-    color: var(--color-pink);
+button.panelTab.active {
     /* transform: scale(2); */
     /* text-decoration-thickness: 0.25rem; */
 }

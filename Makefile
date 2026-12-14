@@ -117,7 +117,7 @@ $(TDIR)/popup/prefs.js: popup/prefs.js.erb Makefile
 $(TDIR)/popup/tabhunter.css: popup/tabhunter.css
 	cp $< $@
 
-$(TDIR)/popup/tabhunter.html: popup/tabhunter.html.erb popup/_prefs.html.erb  Makefile
+$(TDIR)/popup/tabhunter.html: popup/tabhunter.html.erb popup/_prefs.html.erb popup/_sort.html.erb Makefile
 	TARGET=${TARGET} VERSION=${VERSION} erb -T 2 $< > $@
 
 $(TDIR)/popup/tabhunter.js: popup/tabhunter.js.erb Makefile
@@ -127,7 +127,7 @@ $(TDIR)/popup/tabhunter.js: popup/tabhunter.js.erb Makefile
 $(TDIR)/popup/tabpanels.css: popup/tabpanels.css
 	cp $< $@
 
-$(TDIR)/popup/prefs.html: popup/prefs.html.erb popup/_prefs.html.erb Makefile
+$(TDIR)/popup/prefs.html: popup/prefs.html.erb popup/_prefs.html.erb popup/_sort.html.erb Makefile
 	TARGET=${TARGET} VERSION=${VERSION} erb -T 2 $< > $@
 
 $(TDIR)/popup/images/restore16.svg: popup/images/restore16.svg

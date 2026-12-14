@@ -1,31 +1,5 @@
 <div id="sort-by-div">
   <fieldset>
-    <legend>Sort by...</legend>
-    <input type="radio" id="sortByTitle" name="sortBy"
-           value="Title" checked />
-    <label for="sortByTitle">Title</label>
-    <input type="radio" id="sortByURL" name="sortBy"
-           value="URL" />
-    <label for="sortByURL">URL</label>
-    <input type="radio" id="sortByPosition" name="sortBy"
-           value="Position" />
-    <label for="sortByPosition">Window/Tab</label>
-<% if ENV['TARGET'] == 'firefox' %>
-    <input type="radio" id="sortByNeglect" name="sortBy"
-           value="Neglect" />
-    <label for="sortByNeglect">Neglect</label>
-<% end %>
-    <br />
-    <button type="button" class="restoreButton"
-            title="Restore Setting"
-            id="restoreSortByReverseButton">
-      <img alt="Restore SortByReverse setting" id="restoreSortByReverseImg" />
-    </button>
-    <input type="checkbox" class="xbutton" name="sortByReverse" id="sortByReverse"
-           value="false"
-           />
-    <label for="sortByReverse">Reverse Sort</label>
-    <br />
     <button type="button" class="restoreButton"
             title="Restore Setting"
             id="restoreControlVisitNButton">
