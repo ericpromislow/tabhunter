@@ -2,9 +2,9 @@
 /* -*- Mode: css; indent-tab-mode: nil; css-indent-level: 4 -*- */
 
 :root {
-    --color-black: #1c2320;
-    --color-tab-selected: var(--color-black);
-    --color-beige: #ece9ea;
+    --color-black: var(--color-text);
+    --color-tab-selected: var(--color-text);
+    --color-beige: var(--color-surface);
     /*color: var(--color-black);*/
     /*background-color: var(--color-light);*/
     /*font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;*/
@@ -22,10 +22,11 @@
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    border: 1px solid #aaa;
+    border: 1px solid var(--color-border);
     border-radius: 4px;
     padding: 2px;
     overflow: hidden;
+    background: var(--color-page);
 }
 
 /*
@@ -51,7 +52,7 @@ ul#tabsList  li a.tab {
   min-width: 0;
   gap: 2px;
   padding: 2px 6px;
-  border-bottom: 1px solid #aaa;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .panel-tabs button {
@@ -59,16 +60,27 @@ ul#tabsList  li a.tab {
   padding: 3px 9px;
   border: 1px solid transparent;
   background: transparent;
+  color: var(--color-text);
   font: inherit;
   cursor: pointer;
   white-space: normal;
 }
 
+.panel-tabs button:hover {
+  background: var(--color-control-hover);
+}
+
+.panel-tabs button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+}
+
 .panel-tabs button.active {
-  border: 1px solid #aaa;
+  border: 1px solid var(--color-border);
   border-bottom-color: transparent;
   border-radius: 4px 4px 0 0;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
   font-weight: bold;
   color: var(--color-tab-selected);
 }
@@ -98,6 +110,8 @@ button.panelTab.active {
     max-height: 45vh;
     overflow-x: hidden;
     overflow-y: auto;
+    background: var(--color-page);
+    color: var(--color-text);
 }
 
 #tabPanelContainer > .tab-panel {

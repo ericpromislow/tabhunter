@@ -1,5 +1,5 @@
 TARGET=firefox
-VERSION=4.0.0.7
+VERSION=4.0.0.8
 
 TDIR=build/${TARGET}
 TBDIR=$(TDIR)/build
@@ -20,7 +20,8 @@ SOURCES=$(TDIR) $(TBDIR) $(TDIR)/_locales $(TDIR)/_locales/en		\
 		$(TDIR)/README.md $(TDIR)/build.sh			\
 		$(TDIR)/manifest.json $(TDIR)/content/matchText.js	\
 		$(TDIR)/popup/jquery-3.5.1.slim.min.js			\
-		$(TDIR)/popup/punycode.js $(TDIR)/popup/prefs.css	\
+		$(TDIR)/popup/punycode.js $(TDIR)/popup/theme.js	\
+		$(TDIR)/popup/prefs.css	\
 		$(TDIR)/popup/prefs.html $(TDIR)/popup/prefs.js		\
 		$(TDIR)/popup/images/restore16.svg			\
 		$(TDIR)/popup/images/restore24.svg			\
@@ -99,13 +100,16 @@ $(TDIR)/popup/jquery-3.5.1.slim.min.js: popup/jquery-3.5.1.slim.min.js
 $(TDIR)/popup/punycode.js: popup/punycode.js
 	cp $< $@
 
+$(TDIR)/popup/theme.js: popup/theme.js
+	cp $< $@
+
 $(TDIR)/content/matchText.js: content/matchText.js.erb
 	TARGET=${TARGET} VERSION=${VERSION} erb -T 2 $< > $@
 	node -c $@
 
 $(TDIR)/popup : $(TDIR)/popup/prefs.css $(TDIR)/popup/prefs.js $(TDIR)/popup/tabhunter.css \
 		$(TDIR)/popup/tabhunter.html $(TDIR)/popup/tabhunter.js $(TDIR)/popup/tabpanels.css \
-		$(TDIR)/popup/prefs.html
+		$(TDIR)/popup/prefs.html $(TDIR)/popup/theme.js
 
 $(TDIR)/popup/prefs.css: popup/prefs.css
 	cp $< $@

@@ -45,7 +45,6 @@ var g_itemSupportsLastAccessed = null;
 var closeOnGo = true;
 var sortBy = null;
 var sortByReverse = false;
-var useDarkTheme = false;
 var controlVisitN = false;
 var g_currentDragTarget = null, g_currentDragTargetClassName = null;
 var g_currentItemHeight = null;
@@ -195,68 +194,13 @@ function restoreAudioSetting() {
 	    g_hideDiscardTabs = item.hideDiscardTabs;
 	    hideDiscardedTabsButton.checked = g_hideDiscardTabs;
 	}
-<% if ENV['TARGET'] == 'firefox' %>
-	getCurrentTheme();
-<% else %>
 	restoreHideAudioSetting();
-<% end %>
     };
     var gotSettingErr = function(err) {
-<% if ENV['TARGET'] == 'firefox' %>
-	getCurrentTheme();
-<% else %>
 	restoreHideAudioSetting();
-<% end %>
     };
     browser.storage.local.get("showAudio").then(gotSettingOK, gotSettingErr);
 }
-
-<% if ENV['TARGET'] == 'firefox' %>
-function getCurrentTheme() {
-    var gotSettingOK = function(theme) {
-	// Assume the worst
-	useDarkTheme = false;
-	if (theme.colors) {
-	    //console.table(theme.colors);
-	    if ('popup' in theme.colors) {
-		let popupColor = theme.colors['popup'];
-		try {
-		    let rgbColor = new RGBColor(popupColor);
-		    if (rgbColor.ok) {
-			let numDarkColors = 0;
-			let numBrightColors = 0;
-			['r', 'g', 'b'].forEach(function(color) {
-				if (rgbColor[color] < 255 / 3) {
-				    numDarkColors += 1;
-				} else if (rgbColor[color] > (255 * 2 / 3)) {
-				    numBrightColors += 1;
-				}
-			    });
-			if (numDarkColors >= 2 && numBrightColors == 0) {
-			    useDarkTheme = true;
-			}
-		    }
-		} catch(e) {
-		    console.log("tabhunter: error in color analyzer: " + e);
-		}
-	    }
-	} else {
-	    //console.log("We're probably using the default theme");
-	}
-	if (useDarkTheme) {
-	    ['body', 'input', 'ul#list', 'button', 'select'].forEach(function(selector) {
-		    $(selector).addClass('dark');
-		});
-	}
-	restoreHideAudioSetting();
-    };
-    var gotSettingErr = function(err) {
-	console.log("tabhunter: error getting theme: " + err);
-	restoreHideAudioSetting();
-    };
-    browser.theme.getCurrent().then(gotSettingOK, gotSettingErr);
-}
-<% end %>
 
 function restoreHideAudioSetting() {
     var gotSettingOK = function(item) {

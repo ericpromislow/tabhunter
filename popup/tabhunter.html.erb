@@ -6,6 +6,9 @@
     <link href="tabpanels.css" rel="stylesheet" type="text/css" />
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<% if ENV['TARGET'] == 'firefox' %>
+    <script src="theme.js"></script>
+<% end %>
     <script src="jquery-3.5.1.slim.min.js"></script>
 <% if ENV['TARGET'] == 'chrome' %>
     <script src="browser-polyfill.min.js"></script>

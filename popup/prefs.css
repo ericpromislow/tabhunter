@@ -1,6 +1,58 @@
+:root {
+    color-scheme: light;
+    --color-page: rgb(240,240,240);
+    --color-surface: #fff;
+    --color-text: #1c1b1a;
+    --color-border: #999;
+    --color-control-border: rgb(218,218,218);
+    --color-control-hover: #ddd;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --color-page: #1c1b1a;
+        --color-surface: #2b2a33;
+        --color-text: #fbfbfe;
+        --color-border: #737373;
+        --color-control-border: #737373;
+        --color-control-hover: #45434f;
+    }
+}
+
+:root[data-browser-theme="light"] {
+    color-scheme: light;
+    --color-page: rgb(240,240,240);
+    --color-surface: #fff;
+    --color-text: #1c1b1a;
+    --color-border: #999;
+    --color-control-border: rgb(218,218,218);
+    --color-control-hover: #ddd;
+}
+
+:root[data-browser-theme="dark"] {
+    color-scheme: dark;
+    --color-page: #1c1b1a;
+    --color-surface: #2b2a33;
+    --color-text: #fbfbfe;
+    --color-border: #737373;
+    --color-control-border: #737373;
+    --color-control-hover: #45434f;
+}
+
 body {
     height: auto; /* 24em; */
-    border: solid 1px;
+    border: solid 1px var(--color-border);
+    background: var(--color-page);
+    color: var(--color-text);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    border-color: var(--color-control-border);
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 
 div#change-shortcut-div.hide {
@@ -15,15 +67,36 @@ div#change-shortcut-div.show {
 
 button.restoreButton {
     border: none;
+    background: transparent;
+    color: inherit;
 }
 
 button.restoreButton:hover {
-    border-color: rgb(109, 109, 109);
-    background-color: #ddd;
+    background-color: var(--color-control-hover);
+}
+
+button.restoreButton:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 1px;
 }
 
 button.restoreButton > img {
     transform: rotate(-45deg);
     width: 12px;
     height: 12px;
+    color: var(--color-text);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-browser-theme="light"]) button.restoreButton > img {
+        filter: invert(1);
+    }
+}
+
+:root[data-browser-theme="dark"] button.restoreButton > img {
+    filter: invert(1);
+}
+
+:root[data-browser-theme="light"] button.restoreButton > img {
+    filter: none;
 }
