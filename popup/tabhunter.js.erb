@@ -1484,28 +1484,45 @@ async function prepareForSearching() {
 	let tabID = item.tabID;
 	if (item.discarded) {
 	    matchedItems.splice(i, 1);
-	} else if (item.url.indexOf("about:") == 0) {
-	    matchedItems.splice(i, 1);
+	    continue;
 	} else if (tabsWithText.has(tabID)) {
 	    // nothing to do
-	} else {
-	    try {
+	    continue;
+	}
+	let mainObj;
+	let  urlPrefix;
 <% if ENV['TARGET'] == 'firefox' %>
-		await browser.tabs.executeScript(tabID, { file: "/content/matchText.js",
+	urlPrefix = "about://"
+        mainObj = browser;
+<% else %>
+	urlPrefix = "chrome://"
+        mainObj = chrome;
+<% end %>
+        if (item.url.indexOf(urlPrefix) == 0) {
+	    matchedItems.splice(i, 1);
+	    continue;
+	}
+        let tab = await mainObj.tabs.get(tabID);
+        if (tab.status == "unloaded") {
+	    matchedItems.splice(i, 1);
+	    continue;
+	}
+	try {
+<% if ENV['TARGET'] == 'firefox' %>
+	    await browser.tabs.executeScript(tabID, { file: "/content/matchText.js",
 			    runAt: "document_end"} );
 <% else %>
-		    await chrome.scripting.executeScript({
+	    await chrome.scripting.executeScript({
 			target: { tabId: tabID},
 			files: ["/content/matchText.js"]
 		    });
 <% end %>
-		tabIDsForSearching.unshift([tabID, index]);
-	    } catch(ex) {
-		matchedItems.splice(i, 1);
-		if (ex.toString().indexOf("Missing host permission for the tab") == -1) {
-		    console.log(`tabhunter: error trying to inject search script into tab ${item.title}: ${ex}`);
-		}
-	    }
+            tabIDsForSearching.unshift([tabID, index]);
+        } catch(ex) {
+	    matchedItems.splice(i, 1);
+            if (ex.toString().indexOf("Missing host permission for the tab") == -1) {
+		console.log(`tabhunter: error trying to inject search script into tab ${item.title}: ${ex}`);
+            }
 	}
     }
     makeListFromMatchedItems(function() {
