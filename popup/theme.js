@@ -1,3 +1,4 @@
+if (false) {
 (function () {
     const root = document.documentElement;
     const browserApi = globalThis.browser;
@@ -66,6 +67,11 @@
     }
 
     function classifyTheme(theme) {
+	const colorScheme = theme && theme.properties && theme.properties.color_scheme;
+	if (colorScheme === "dark" || colorScheme === "light") {
+	    return colorScheme;
+	}
+
 	const colors = theme && theme.colors;
 	if (!colors) {
 	    return null;
@@ -88,13 +94,49 @@
 	    console.log(`QQQ: applyTheme: theme=${theme}`);
 	    root.setAttribute("data-browser-theme", colorScheme);
 	} else {
-	    console.log(`QQQ: applyTheme: no theme!!!`);
+	    console.log(`QQQ: applyTheme: no color-scheme for theme ${theme} !!!`);
 	    root.removeAttribute("data-browser-theme");
 	}
     }
 
     
     console.log(`QQQ: loading theme.js...`);
+    browser.theme.getCurrent().then((theme) => {
+	if (theme && theme.colors) {
+            const colors = [
+		`--color-background: ${theme.colors.popup}`,
+		`--color-primary: ${theme.colors.popup_text}`,
+            ];
+	    console.log(`QQQ: theme.colors; `, colors);
+	    applyTheme(theme);
+            // document.body.setAttribute('style', colors.join(';'));
+	} else if (theme) {
+	    console.log("theme...:");
+	    console.table(theme);
+	} else {
+	    console.log(`QQQ: theme.colors: none`);
+	}
+    });
+    console.log(`QQQ: try browserApi.theme.getCurrent`);
+    browserApi.theme.getCurrent().then((theme) => {
+	if (theme && theme.colors) {
+            const colors = [
+		`--color-background: ${theme.colors.popup}`,
+		`--color-primary: ${theme.colors.popup_text}`,
+            ];
+	    console.log(`QQQ: theme.colors; `, colors);
+	    applyTheme(theme);
+            // document.body.setAttribute('style', colors.join(';'));
+	} else if (theme) {
+	    console.log("theme...:");
+	    console.table(theme);
+	} else {
+	    console.log(`QQQ: theme.colors: none`);
+	}
+    });
+    console.log("browserApi.theme...:");
+    console.table(browserApi.theme);
+    /*
     browserApi.windows.getCurrent().then((currentWindow) => {
 	console.log(`QQQ: browserApi.windows.getCurrent then`);
 	const windowId = currentWindow.id;
@@ -120,5 +162,7 @@
 	});
     }).catch(() => {
 	root.removeAttribute("data-browser-theme");
-    });
+	});
+	*/
 })();
+}
