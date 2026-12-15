@@ -55,6 +55,10 @@ label.text {
     text-align: right
 }
 
+p.move-p {
+    display: block;
+}
+
 .row {
     margin-top: 6px;
 }
@@ -343,15 +347,24 @@ select#windowList.dark {
 #moveToWindowContainer,
 #moveToBookmarkContainer {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 4px;
     min-width: 0;
 }
 
+#moveToWindowArea > div > p {
+    margin: 0;
+}
+
+#moveToWindowArea > div > br {
+    display: none;
+}
+
 #moveToWindowContainer select,
 #moveToBookmarkContainer select {
-    flex: 1 1 0;
-    width: 0;
+    flex: 0 1 auto;
+    width: 100%;
     min-width: 0;
     max-width: 100%;
 }
@@ -359,6 +372,7 @@ select#windowList.dark {
 #moveToWindowContainer button,
 #moveToBookmarkContainer button {
     flex: 0 1 auto;
+    margin-left: 0;
     max-width: 100%;
 }
 

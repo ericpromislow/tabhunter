@@ -128,11 +128,13 @@
               >
                 <div id="moveToWindowArea" class="buttondiv">
                   <div id="moveToWindowContainer" >
+		    <p>Pick the window to move the selected tabs to.</p><br>
                     <select name="windowList" id="windowList"></select>
                     <button type="button" class="button" id="doMoveToWindow">Move the Tabs</button>
                   </div>
                   <% if ENV['TARGET'] == 'firefox' %>
                     <div id="moveToBookmarkContainer" >
+  		      <p>Pick a bookmark-container to move the selected tabs to.</p><br>
                       <select name="bookmarkList" id="bookmarkList"></select>
                       <button type="button" class="button" id="doMoveToBookmark">Bookmark Tabs</button>
                     </div>
