@@ -62,8 +62,6 @@ function initPrefs() {
         }
     }
     
-    document.getElementById("restoreFontSizeButton").addEventListener("click", resetFontSizeToFactory);
-
     $("button").mouseover(doMouseOver);
     $("button").mouseout(doMouseOut);
     $("button").mousedown(doMouseDown);
@@ -153,19 +151,6 @@ function initFields() {
     closeOnGoCheckbox = document.getElementById("closeOnGo");
     closeOnGoCheckbox.checked = true;
     closeOnGoCheckbox.addEventListener('change', submitChanges, false);
-
-    let imageURL = getURLForLocalFile("popup/images/restore16.svg");
-    ["restoreCloseOnGoImg", "restoreSortByReverseImg", "restoreControlVisitNImg",
-     "restoreStartupKeyImg", "restoreFontSizeImg"].forEach(function(id) {
-	document.getElementById(id).setAttribute("src", imageURL);
-    });
-
-    let restoreCloseAndGoButton = document.getElementById("restoreCloseOnGoButton");
-    restoreCloseAndGoButton.addEventListener('click', handleRestoreCloseOnGoButton, false);
-
-    document.getElementById("restoreSortByReverseButton").addEventListener('click', handleRestoreSortByReverseButton, false);
-    document.getElementById("restoreControlVisitNButton").addEventListener('click', handleRestoreControlVisitNButton, false);
-    document.getElementById("restoreStartupKeyButton").addEventListener('click', handleRestoreStartupKeyButton, false);
 
     sortByReverseCheckbox = document.getElementById("sortByReverse");
     sortByReverseCheckbox.checked = false;
@@ -432,35 +417,6 @@ function initFieldsWithPrefs() {
     } else {
         sortByTitleButton.checked = true;
     }
-}
-
-function resetFontSizeToFactory() {
-    fontSizeInput.value = DEFAULT_BASE_FONT_SIZE;
-    submitChanges();
-}
-
-function handleRestoreCloseOnGoButton(event) {
-    closeOnGoCheckbox.checked = origPrefSettings["closeOnGo"];
-    submitChanges();
-}
-
-function handleRestoreSortByReverseButton(event) {
-    sortByReverseCheckbox.checked = origPrefSettings["sortByReverse"];
-    submitChanges();
-}
-
-function handleRestoreControlVisitNButton(event) {
-    controlVisitNCheckbox.checked = origPrefSettings["controlVisitN"];
-    submitChanges();
-}
-
-function handleRestoreStartupKeyButton(event) {
-    if ("_execute_browser_action" in origPrefSettings) {
-        commandKeyInput.value = origPrefSettings["_execute_browser_action"];
-    } else {
-        commandKeyInput.value = "";
-    }
-    updateCommands();
 }
 
 function submitChanges() {

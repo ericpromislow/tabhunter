@@ -166,8 +166,8 @@ input.input-text:focus {
 }
 
 .buttondiv {
-    margin-top: 3pt;
-    font-size: 8pt;
+    margin-top: 1em;
+    /*font-size: 8pt;*/
 }
 
 div.subarea {
@@ -215,7 +215,7 @@ input.xbutton {
 }
 
 label.checkbox {
-    font-size: 8pt;
+    /*font-size: 8pt;*/
 }
 
 .button {
@@ -420,42 +420,6 @@ div#statusbar-text.show {
     max-width: 100%;
 }
 
-button.restoreButton {
-    border: none;
-    background: transparent;
-    color: inherit;
-}
-
-button.restoreButton:hover {
-    background-color: var(--color-control-hover);
-}
-
-button.restoreButton:focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: 1px;
-}
-
-button.restoreButton > img {
-    transform: rotate(-45deg);
-    width: 12px;
-    height: 12px;
-    color: var(--color-text);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-browser-theme="light"]) button.restoreButton > img {
-        filter: invert(1);
-    }
-}
-
-:root[data-browser-theme="dark"] button.restoreButton > img {
-    filter: invert(1);
-}
-
-:root[data-browser-theme="light"] button.restoreButton > img {
-    filter: none;
-}
-
 #statusbar-text {
     overflow-wrap: anywhere;
 }
@@ -536,8 +500,7 @@ textarea:focus {
   cursor: pointer;
 }
 
-.button:focus-visible,
-button.restoreButton:focus-visible {
+.button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

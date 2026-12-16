@@ -105,7 +105,7 @@ legend {
     font-weight: 650;
 }
 
-button:not(.restoreButton) {
+button {
     min-height: 32px;
     border: 1px solid var(--color-control-border);
     border-radius: 6px;
@@ -115,7 +115,7 @@ button:not(.restoreButton) {
     cursor: pointer;
 }
 
-button:not(.restoreButton):hover {
+button:hover {
     background: var(--color-control-hover);
 }
 
@@ -132,40 +132,4 @@ div#change-shortcut-div.hide {
 div#change-shortcut-div.show {
     display: block;
     visibility: visible;
-}
-
-button.restoreButton {
-    border: none;
-    background: transparent;
-    color: inherit;
-}
-
-button.restoreButton:hover {
-    background-color: var(--color-control-hover);
-}
-
-button.restoreButton:focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: 1px;
-}
-
-button.restoreButton > img {
-    transform: rotate(-45deg);
-    width: 12px;
-    height: 12px;
-    color: var(--color-text);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-browser-theme="light"]) button.restoreButton > img {
-        filter: invert(1);
-    }
-}
-
-:root[data-browser-theme="dark"] button.restoreButton > img {
-    filter: invert(1);
-}
-
-:root[data-browser-theme="light"] button.restoreButton > img {
-    filter: none;
 }
