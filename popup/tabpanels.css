@@ -48,21 +48,18 @@ ul#tabsList  li a.tab {
 
 .panel-tabs {
   display: flex;
+  justify-content: space-between;
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
   gap: 4px;
   padding: 2px 4px 5px;
   border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
-
-  /* new help button needs this */
-  flex-wrap: wrap;
 }
 
 .panel-tabs button {
-  flex: 1 1 auto;
-  min-width: max-content;
   min-height: 30px;
+  max-width: max-content;
   border: 1px solid transparent;
   border-radius: 6px;
   padding: 5px 4px;
