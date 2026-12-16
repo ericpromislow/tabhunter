@@ -16,6 +16,13 @@
   </head>
   <body id="body">
   <div id="tabhunter">
+    <header class="app-header">
+      <span class="app-mark" aria-hidden="true">T</span>
+      <div>
+        <h1>Tabhunter</h1>
+        <p>Find and manage your open tabs</p>
+      </div>
+    </header>
     <div id="form">
       <div class="row">
         <label class="text" for="pattern">Pattern:</label>
@@ -161,7 +168,6 @@
                     <button type="button" class="button" id="searchTextPauseButton">Pause</button>
                     <button type="button" class="button" id="searchTextCancelButton">Cancel</button><br>
                   </fieldset>
-                  <p id="statusbar-text" class="show"></p>
                 </div>
               </div><!-- div.tab-panel#tabSearchTextPanel -->
 
@@ -200,6 +206,7 @@
             </div><!-- div#tabPanelContainer -->
           </div><!-- div#tabsContainer -->
         </div><!-- div#tabsDemo -->
+        <p id="statusbar-text" class="show"></p>
       </div><!-- div#form -->
       <!-- Invisible textarea used for clipboard operations -->
       <textarea id="textarea"></textarea>

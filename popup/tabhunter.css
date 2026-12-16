@@ -22,6 +22,9 @@
   --color-list-discarded: #708090;
   --color-scrollbar-thumb: #666;
   --color-scrollbar-track: #ddd;
+  --color-accent: #3157c8;
+  --color-accent-soft: #e8edff;
+  --color-focus: #3157c8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,6 +44,9 @@
     --color-list-discarded: #aab4bf;
     --color-scrollbar-thumb: #85838f;
     --color-scrollbar-track: #2b2a33;
+    --color-accent: #a9baff;
+    --color-accent-soft: #34394d;
+    --color-focus: #a9baff;
   }
 }
 
@@ -60,6 +66,9 @@
   --color-list-discarded: #708090;
   --color-scrollbar-thumb: #666;
   --color-scrollbar-track: #ddd;
+  --color-accent: #3157c8;
+  --color-accent-soft: #e8edff;
+  --color-focus: #3157c8;
 }
 
 :root[data-browser-theme="dark"] {
@@ -78,6 +87,9 @@
   --color-list-discarded: #aab4bf;
   --color-scrollbar-thumb: #85838f;
   --color-scrollbar-track: #2b2a33;
+  --color-accent: #a9baff;
+  --color-accent-soft: #34394d;
+  --color-focus: #a9baff;
 }
 
 html {
@@ -448,3 +460,181 @@ button.restoreButton > img {
     overflow-wrap: anywhere;
 }
 /* Keep long status text from widening the popup. */
+
+/* Visual polish */
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 10px;
+}
+
+#tabhunter {
+  gap: 8px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 4px 2px;
+}
+
+.app-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: var(--color-page);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.app-header p {
+  margin: 2px 0 0;
+  color: var(--color-list-discarded);
+  font-size: 11px;
+}
+
+div#form {
+  width: 100%;
+  gap: 8px;
+  padding: 10px;
+  border-color: color-mix(in srgb, var(--color-border) 65%, transparent);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+}
+
+div#form div + div {
+  margin-top: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.row label.text {
+  width: 58px;
+  flex: 0 0 58px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.row input {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+input.input-text,
+select,
+textarea {
+  min-height: 30px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+input.input-text:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-focus);
+  outline: 2px solid color-mix(in srgb, var(--color-focus) 24%, transparent);
+  outline-offset: 1px;
+}
+
+.button {
+  min-height: 28px;
+  margin-left: 0;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:focus-visible,
+button.restoreButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.button:active:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-accent);
+}
+
+#buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+#buttons .button,
+#buttons #closeTabs {
+  margin: 0;
+}
+
+ul#list {
+  border-color: color-mix(in srgb, var(--color-border) 65%, transparent);
+  border-radius: 7px;
+  padding-left: 6px;
+}
+
+ul#list li:not(.selected):hover {
+  background-color: var(--color-accent-soft);
+}
+
+span#activity {
+  margin: 0 2px;
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tab-panel fieldset,
+#prefsContainer fieldset {
+  margin: 4px 0;
+  border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+  border-radius: 7px;
+  padding: 9px 10px;
+}
+
+.tab-panel legend,
+#prefsContainer legend {
+  padding: 0 5px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+#tabPanelContainer {
+  border-radius: 0 0 8px 8px;
+  background: var(--color-surface);
+}
+
+#moveToWindowContainer select,
+#moveToBookmarkContainer select {
+  min-height: 32px;
+}

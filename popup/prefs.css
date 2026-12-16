@@ -1,3 +1,7 @@
+* {
+    box-sizing: border-box;
+}
+
 :root {
     color-scheme: light;
     --color-page: rgb(240,240,240);
@@ -6,6 +10,8 @@
     --color-border: #999;
     --color-control-border: rgb(218,218,218);
     --color-control-hover: #ddd;
+    --color-accent: #3157c8;
+    --color-focus: #3157c8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +23,8 @@
         --color-border: #737373;
         --color-control-border: #737373;
         --color-control-hover: #45434f;
+        --color-accent: #a9baff;
+        --color-focus: #a9baff;
     }
 }
 
@@ -28,6 +36,8 @@
     --color-border: #999;
     --color-control-border: rgb(218,218,218);
     --color-control-hover: #ddd;
+    --color-accent: #3157c8;
+    --color-focus: #3157c8;
 }
 
 :root[data-browser-theme="dark"] {
@@ -38,21 +48,80 @@
     --color-border: #737373;
     --color-control-border: #737373;
     --color-control-hover: #45434f;
+    --color-accent: #a9baff;
+    --color-focus: #a9baff;
 }
 
 body {
-    height: auto; /* 24em; */
-    border: solid 1px var(--color-border);
+    height: auto;
+    width: min(100% - 40px, 680px);
+    margin: 28px auto;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    border-radius: 12px;
     background: var(--color-page);
     color: var(--color-text);
+    padding: 22px 24px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 8%);
+}
+
+article h1 {
+    margin: 0 0 18px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+    padding-bottom: 12px;
+    font-size: 22px;
+    letter-spacing: -0.02em;
 }
 
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
+    min-height: 32px;
     border-color: var(--color-control-border);
+    border-radius: 6px;
     background: var(--color-surface);
     color: var(--color-text);
+    padding: 5px 8px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    border-color: var(--color-focus);
+    outline: 2px solid color-mix(in srgb, var(--color-focus) 25%, transparent);
+    outline-offset: 1px;
+}
+
+fieldset {
+    margin: 12px 0;
+    border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+legend {
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+button:not(.restoreButton) {
+    min-height: 32px;
+    border: 1px solid var(--color-control-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+button:not(.restoreButton):hover {
+    background: var(--color-control-hover);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--color-accent);
 }
 
 div#change-shortcut-div.hide {
