@@ -62,6 +62,8 @@ var tabIDsForSearching; // Array of [tabID, item index]
 var searchTextProgressBar, searchTextPauseButton, searchTextCancelButton;
 var searchTextPauseNow, searchTextCancelNow, currentSearcher;
 
+var statusBarTimeout;
+
 function setListScrollbarHeight(list) {
     let scrollbar = document.createElement("div");
     scrollbar.style.cssText = "position: absolute; left: -10000px; top: -10000px; width: 100px; height: 100px; overflow: scroll;";
@@ -621,7 +623,10 @@ function processArrowKey_aux(event) {
 	event.stopPropagation();
 	event.preventDefault();
 	return;
-    } else if (keyName == "A" && (mask & (SHIFT_KEY|CTRL_KEY|ALT_KEY)) == (SHIFT_KEY|CTRL_KEY)) {
+    } else if (event.target.id == "pattern") {
+	return;
+    }
+    if (keyName == "A" && (mask & (SHIFT_KEY|CTRL_KEY|ALT_KEY)) == (SHIFT_KEY|CTRL_KEY)) {
 	doSelectAll();
 	event.stopPropagation();
 	event.preventDefault();
@@ -708,6 +713,7 @@ function allowAll() {
 }
 
 function onPatternChanged(event, calledFromInit) {
+    clearStatusBarMessage();
     if (listBuilder) {
 	listBuilder.stopWorking();
     }
@@ -741,7 +747,7 @@ function buildMatchedItemsArray(pattern) {
 		return windowCounter.index(item.windowID) == winNum;
 	    });
 	    if (m[3] !== undefined) {
-		let [startTabNum, endTabNum] = m[2].split('-', 2);
+		let [startTabNum, endTabNum] = m[3].split('-', 2);
 		if (endTabNum == undefined) {
 		    endTabNum = 1000000;
 		} else if (endTabNum.includes('-')) {
@@ -773,8 +779,12 @@ function buildMatchedItemsArray(pattern) {
 	p = /^(.*)\{!:\}(.*)$/;
 	m = p.exec(pattern);
 	if (m) {
+	    if (winFnParts.length > 0) {
+		setStatusBarMessage("Can't negate a window selector - ignoring the '{!:}' par");
+	    } else {
+		negate = true;
+	    }
 	    pattern = m[1] + m[2]
-	    negate = true;
 	}
 
 	try {
@@ -824,10 +834,20 @@ function buildMatchedItemsArray(pattern) {
 function setStatusBarMessage(msg) {
     $("div#statusbar").removeClass("hide").addClass("show");
     $("p#statusbar-p").text(msg);
-    setTimeout(function() {
-	$("div#statusbar").removeClass("show").addClass("hide");
-	$("p#statusbar-p").text("");
-    }, 30* 1000);
+    statusBarTimeout = setTimeout(doClearStatusBarMessage, 30* 1000);
+}
+
+function doClearStatusBarMessage() {
+    $("div#statusbar").removeClass("show").addClass("hide");
+    $("p#statusbar-p").text("");
+}
+
+function clearStatusBarMessage() {
+    if (statusBarTimeout) {
+	clearTimeout(statusBarTimeout);
+	statusBarTimeout = null;
+	doClearStatusBarMessage();
+    }
 }
 
 function makeListFromMatchedItems(doneFunc) {
@@ -1965,6 +1985,7 @@ function initTabs() {
 }
 
 function setActiveTab(clickedTab) {
+    setTimeout(clearStatusBarMessage, 0);
     if (selectedTab == null) {
 	// This should never happen
 	return;
@@ -2006,11 +2027,11 @@ function setActiveTab(clickedTab) {
 }
 
 function moveTabLeft() {
-    setActiveTab(tabButtons[(selectedTabIndex + 1) % selectedTabsSize]);
+    setActiveTab(tabButtons[(selectedTabIndex + selectedTabsSize - 1) % selectedTabsSize]);
 }
 
 function moveTabRight() {
-    setActiveTab(tabButtons[(selectedTabIndex + selectedTabsSize - 1) % selectedTabsSize]);
+    setActiveTab(tabButtons[(selectedTabIndex + 1) % selectedTabsSize]);
 }
 
 

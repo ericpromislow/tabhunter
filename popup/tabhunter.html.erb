@@ -161,6 +161,7 @@
                     <button type="button" class="button" id="searchTextPauseButton">Pause</button>
                     <button type="button" class="button" id="searchTextCancelButton">Cancel</button><br>
                   </fieldset>
+                  <p id="statusbar-text" class="show"></p>
                 </div>
               </div><!-- div.tab-panel#tabSearchTextPanel -->
 
@@ -191,16 +192,15 @@
                   <% indent = "          " %>
                   <%= ERB.new(File.read(File.expand_path("../_prefs.html.erb", __FILE__)), trim_mode:nil, eoutvar:'_sub01').result(binding).gsub(/^/, indent) %>
                 </div>
-                <div id="statusbar" class="hide">
-                  <p id="statusbar-p">Tabhunter ...</p>
-                </div>
               </div><!-- div.tab-panel#tabPrefsPanel -->
 
             </div><!-- div#tabPanelContainer -->
           </div><!-- div#tabsContainer -->
         </div><!-- div#tabsDemo -->
-        <p id="statusbar-text" class="show"></p>
       </div><!-- div#form -->
+      <div id="statusbar" class="hide">
+        <p id="statusbar-p">Tabhunter ...</p>
+      </div>
       <!-- Invisible textarea used for clipboard operations -->
       <textarea id="textarea"></textarea>
     </div> <!-- #tabhunter -->
