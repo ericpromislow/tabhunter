@@ -471,38 +471,6 @@ body {
   gap: 8px;
 }
 
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 3px 4px 2px;
-}
-
-.app-mark {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--color-accent);
-  color: var(--color-page);
-  font-size: 17px;
-  font-weight: 750;
-}
-
-.app-header h1 {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.app-header p {
-  margin: 2px 0 0;
-  color: var(--color-list-discarded);
-  font-size: 11px;
-}
-
 div#form {
   width: 100%;
   gap: 8px;
