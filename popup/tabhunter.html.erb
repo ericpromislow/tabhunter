@@ -41,29 +41,8 @@
               <button class="panelTab" id="SearchText" tabindex="0" data-panel="search">Search</button>
               <button class="panelTab" id="Discard" tabindex="0" data-panel="operations">Discard</button>
               <button class="panelTab" id="Prefs" tabindex="0" data-panel="preferences">Preferences</button>
+              <button class="panelTab" id="Help" tabindex="0" data-panel="preferences">Help</button>
             </nav>
-<!--
-            <ul id="tabsList" role="tablist">
-              <li role="presentation">
-                <a class="tab" id="tabActions" href="#tabActionsPanel" role="tab">Actions</a>
-              </li>
-              <li role="presentation">
-                <a class="tab" id="tabSort" href="#tabSortPanel" role="tab">Sort</a>
-              </li>
-              <li role="presentation">
-                <a class="tab" id="tabMove" href="#tabMovePanel" role="tab">Move</a>
-              </li>
-              <li role="presentation">
-                <a class="tab" id="tabDiscard" href="#tabDiscardPanel" role="tab">Discards</a>
-              </li>
-              <li role="presentation">
-                <a class="tab" id="tabSearchText" href="#tabSearchTextPanel" role="tab">Text</a>
-              </li>
-              <li role="presentation">
-                <a class="tab" id="tabPrefs" href="#tabPrefsPanel" role="tab">Prefs</a>
-              </li>
-            </ul>
--->
             <div id="tabPanelContainer">
               <div
                 class="tab-panel"
@@ -193,6 +172,23 @@
                   <%= ERB.new(File.read(File.expand_path("../_prefs.html.erb", __FILE__)), trim_mode:nil, eoutvar:'_sub01').result(binding).gsub(/^/, indent) %>
                 </div>
               </div><!-- div.tab-panel#tabPrefsPanel -->
+
+              <div
+                class="tab-panel"
+                id="tabHelpPanel"
+                aria-labelledby="tabHelpPanel"
+                role="tabpanel"
+              >
+                <div id="helpContainer">
+                  <h2>Special sub-patterns</h2>
+                  <dl>
+                    <dt><tt>{w<i>n</i>}</tt></dt><dd>Show only tabs in window <i>n</i></dd>
+                    <dt><tt>{w<i>n</i>:<i>n1</i>-<i>n2</i>}</tt></dt><dd>Show only tabs <i>n1</i> through <i>n2</i> in window <i>n</i></dd>
+                    <dt><tt>{!:}</tt></dt>
+                    <dd>Negate the pattern. Can't be used with the window selector.</dd><!-- ' -->
+                  </dl>
+                </div>
+              </div><!-- div.tab-panel#tabHelpPanel -->
 
             </div><!-- div#tabPanelContainer -->
           </div><!-- div#tabsContainer -->
