@@ -660,12 +660,12 @@ function processArrowKey_aux(event) {
 	try {
 	    li.classList.addClass("selected");
 	} catch(e1) {
-	    console.log(`QQQ: error in classList.addClass: ${e}`);
+	    console.log(`tabhunter: error in classList.addClass: ${e}`);
 	}
 	try {
 	    li.classList.add("selected");
 	} catch(e2) {
-	    console.log(`QQQ: error in classList.add: ${e}`);
+	    console.log(`tabhunter: error in classList.add: ${e}`);
 	}
     } else {
 	li.setAttribute("class", "selected");
@@ -1291,7 +1291,7 @@ async function updateActivity() {
 		text += `. Current window #${ num + 1 }`;  // The view is 1-based...
 	    }
 	} catch(e) {
-	    console.log(`QQQ: Failed to get current tab: ${ e} `);
+	    console.log(`tabhunter: Failed to get current tab: ${ e} `);
 	}
     }
     activitySpan.innerText = text;
@@ -1971,7 +1971,6 @@ function initTabs() {
 	    tabPanel.setAttribute("hidden", "");
 	}
 	tabButton.addEventListener("click", function (e) {
-	    console.log(`QQQ: >> tab-button click`);
 	    const clickedTab = e.target;
 
 	    // If null, aka we didn't actually click on the tab link then just return and do nothing
@@ -1979,7 +1978,6 @@ function initTabs() {
 
 	    e.preventDefault();
 	    setActiveTab(clickedTab);
-	    console.log(`QQQ: << tab-button click`);
 	});
     });
 }
@@ -2002,7 +2000,7 @@ function setActiveTab(clickedTab) {
 
     idx = tabButtons.findIndex((elt) => elt == clickedTab);
     if (idx == -1) {
-	console.log(`QQQ: Can't find button ${clickedTab.id}`);
+// 	console.log(`QQQ: Can't find button ${clickedTab.id}`);
 	return;
     }
     selectedTab = clickedTab;
@@ -2418,7 +2416,4 @@ var thMain = null;
 $(document).ready(function() {
   thMain = thMainFunc();
     thMain.init();
-    console.log("QQQ: finished main init");
 });
-
-   console.log("QQQ: finished loading main");

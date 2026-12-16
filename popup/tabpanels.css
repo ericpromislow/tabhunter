@@ -54,11 +54,14 @@ ul#tabsList  li a.tab {
   gap: 4px;
   padding: 2px 4px 5px;
   border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+
+  /* new help button needs this */
+  flex-wrap: wrap;
 }
 
 .panel-tabs button {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: max-content;
   min-height: 30px;
   border: 1px solid transparent;
   border-radius: 6px;
