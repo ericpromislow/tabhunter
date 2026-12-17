@@ -95,24 +95,18 @@ You can prefix the main pattern with window selectors:
 
 Prefix a pattern with `{!:}` to hide tabs that match it.
 
-## Preferences
+## Other functionality
 
-The popup includes a `More ...` section with additional actions and preferences.
-
-Available preferences include:
-
-- sort mode
-- reverse sort
-- startup key sequence
-- close-on-go behaviour
-- font size
+There are a bunch of tabs near the bottom of the window. Click on any of them
+to discover Tabhunter's advanced functionality.
 
 ## Project information
 
+- This file: [README.md](README.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Privacy policy: [PRIVACY.md](PRIVACY.md)
 - Development and build notes: [DEVELOPER.md](DEVELOPER.md)
 - License: [LICENSE.txt](LICENSE.txt)
 
-Tabhunter is not related to the actor Tab Hunter.
+Tabhunter is not related to the actor Tab Hunter, but the functionality and name of this extension were arrived at simultaneously.
 
