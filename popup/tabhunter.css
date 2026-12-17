@@ -569,3 +569,8 @@ span#activity {
 #moveToBookmarkContainer select {
   min-height: 32px;
 }
+
+dl#helpList dd:not(:last-child) {
+  margin-bottom: 1em;
+}
+  
