@@ -40,7 +40,7 @@ var g_hideDiscardTabs;
 var g_activeTab;
 var g_windowInfoArray;
 <% if ENV['TARGET'] == 'chrome' %>
-var g_itemSupportsLastAccessed = null;
+var g_checkSupportsLastAccessed = false;
 <% end %>
 var closeOnGo = true;
 var sortBy = null;
@@ -871,11 +871,25 @@ function ListBuilder(doneFunc) {
     selectedIndex = 0;
     lastClickedIndex = -1;
 <% if ENV['TARGET'] == 'chrome' %>
-    if (sortBy == compareByNeglect && g_itemSupportsLastAccessed === null && items.length > 0) {
-	g_itemSupportsLastAccessed = (items[0].lastAccessed !== undefined);
+    if (sortBy == compareByNeglect && !g_checkSupportsLastAccessed && items.length > 0) {
+	g_checkSupportsLastAccessed = true;
+	if (!items[0].lastAccessed) {
+	    disableNeglectButton();
+	    sortBy = compareByTitle;
+	}
     }
 <% end %>
 }
+
+<% if ENV['TARGET'] == 'chrome' %>
+function disableNeglectButton() {
+    sortByNeglectButton = document.getElementById("sortByNeglect");
+    if (sortByNeglectButton) {
+	sortByNeglectButton.disabled = true;
+    }
+    setStatusBarMessage("Update to Chrome 121+ to support sorting by neglect");
+}
+<% end %>
 
 ListBuilder.prototype = {
   makeListFromMatchedItems: function() {
@@ -891,6 +905,15 @@ ListBuilder.prototype = {
 	} else {
 	    needTimeout = true;
 	}
+<% if ENV['TARGET'] == 'chrome' %>
+        if (sortBy == compareByNeglect && !g_checkSupportsLastAccessed && items.length > 0) {
+	    g_checkSupportsLastAccessed = true;
+	    if (!items[0].lastAccessed) {
+		disableNeglectButton();
+		sortBy = compareByTitle;
+	    }
+	}
+<% end %>
 
 	for (i; i < lim; i++) {
 	    var idx = matchedItems[i];
@@ -903,11 +926,7 @@ ListBuilder.prototype = {
 		el.textContent = '';
 	    }
 	    el.textContent += item.title + " - " + item.searchableUrl;
-	    if (sortBy == compareByNeglect
-		<% if ENV['TARGET'] == 'chrome' %>
-		&& g_itemSupportsLastAccessed
-		<% end %>
-		) {
+	    if (sortBy == compareByNeglect) {
 		el.textContent += ` [${getReadableAge(item.lastAccessed)}]`;
 	    }
 	    el.visibleIndex = i;

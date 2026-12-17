@@ -22,7 +22,7 @@ Core capabilities include:
 - close, reload, activate, discard, or move selected tabs
 - copy a tab's URL, title, or `URL | Title`
 - filter to audio-playing tabs with `Audio Only`
-- sort by title, URL, or window/tab order
+- sort by title, URL, window/tab order, or when last accessed (neglect)
 - reverse the current sort order
 - search inside loaded tabs by plain text, regular expression, or XPath
 - narrow matches to a specific window or tab range

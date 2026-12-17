@@ -1,3 +1,5 @@
+<!-- -*- Mode: text; indent-tab-mode: nil; -*-	-->
+	
 # Changelog
 
 All notable changes to Tabhunter are documented in this file.
@@ -6,6 +8,10 @@ All notable changes to Tabhunter are documented in this file.
 
 - Placeholder for upcoming changes
 
+## [4.0.1] - 2026-12-17
+
+- Add sort-by-neglect for Chrome (with (untested) check for API support)
+	
 ## [4.0.0] - 2026-12-16
 
 - New UI simplifies the interface while making advanced functionality more discoverable.
