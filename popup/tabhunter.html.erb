@@ -35,13 +35,14 @@
 	    <!-- tabindex explained at
 	         https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex
 		 -->
-              <button class="active panelTab" id="Actions" tabindex="0" data-panel="organize">Hunt</button>
-              <button class="panelTab" id="Sort" tabindex="0" data-panel="organize">Sort</button>
-              <button class="panelTab" id="Move" tabindex="0" data-panel="organize">Move</button>
-              <button class="panelTab" id="SearchText" tabindex="0" data-panel="search">Search</button>
-              <button class="panelTab" id="Discard" tabindex="0" data-panel="operations">Discard</button>
-              <button class="panelTab" id="Prefs" tabindex="0" data-panel="preferences">Preferences</button>
-              <button class="panelTab" id="Help" tabindex="0" data-panel="preferences">Help</button>
+              <button class="active panelTab" id="showActionsPanel" tabindex="0" data-panel="organize">Hunt</button>
+              <button class="panelTab" id="showSortPanel" tabindex="0" data-panel="organize">Sort</button>
+              <button class="panelTab" id="showMovePanel" tabindex="0" data-panel="organize">Move</button>
+              <button class="panelTab" id="showSearchTextPanel" tabindex="0" data-panel="search">Search</button>
+              <button class="panelTab" id="showDiscardPanel" tabindex="0" data-panel="operations">Discard</button>
+              <button class="panelTab" id="showGroupsPanel" tabindex="0" data-panel="operations">Groups</button>
+              <button class="panelTab" id="showPrefsPanel" tabindex="0" data-panel="preferences">Preferences</button>
+              <button class="panelTab" id="showHelpPanel" tabindex="0" data-panel="preferences">Help</button>
             </nav>
             <div id="tabPanelContainer">
               <div
@@ -155,6 +156,35 @@
                   <button type="button" class="button" id="reloadTabsButton">Reload</button>
                 </div>
               </div><!-- div.tab-panel#tabDiscardPanel -->
+
+              <div
+                class="tab-panel"
+                id="tabGroupsPanel"
+                aria-labelledby="tabGroupsPanel"
+                role="tabpanel"
+              >
+                <div id="groupButtons" class="buttondiv">
+                  <button type="button" class="button" id="createTabGroup">Group Tabs</button>
+                  <div id="groupColorPicker">
+                      <div class="gcpColorPickerWrapper">
+                        <span id="groupColorSelector"></span>
+                        <ul class="dropdown" id="groupColorDropdown" hidden></ul>
+                      </div><!-- div.gcpColorPickerWrapper -->
+                  </div><!-- div#groupColorPicker -->
+                  <span>
+                    <input type="text" class="xtext" name="tabGroupName" id="tabGroupName" />
+                    <label class="text" for="tabGroupName">Tab Group Name:</label>
+                  </span>
+                  <button type="button" class="button" id="ungroupTabs">Ungroup Tabs</button>
+                  <button type="button" class="button" id="closeGroup">Close Full Group</button>
+                  <div id="toggleGroupViewDiv" class="buttondiv">
+                    <span>
+                      <input type="checkbox" class="xbutton" name="toggleGroupView" id="toggleGroupView" value="toggleGroupView" />
+                      <label class="checkbox" for="toggleGroupView">Show Groups</label>
+                    </span>
+                  </div><!-- div#toggleGroupViewDiv -->
+                </div><!-- div#groupButtons -->
+              </div><!-- div.tab-panel#tabGroupsPanel -->
 
               <div
                 class="tab-panel"

@@ -64,6 +64,20 @@ var statusBarTimeout;
 
 var processedUserEvent;
 
+// Tabgroup stuff
+
+var createTabGroupButton;
+var tabGroupNameTextField;
+var ungroupTabsButton;
+var closeGroupButton;
+var toggleGroupViewButton;
+var groupColorSelector;
+var groupColorDropdown;
+var groupColors;
+var groupColorDropdownActive;
+var currentGroupColorName;
+var currentGroupColorRGB;
+
 function setListScrollbarHeight(list) {
     let scrollbar = document.createElement("div");
     scrollbar.style.cssText = "position: absolute; left: -10000px; top: -10000px; width: 100px; height: 100px; overflow: scroll;";
@@ -77,6 +91,39 @@ function setListScrollbarHeight(list) {
     list.style.setProperty("--list-horizontal-scrollbar-height", scrollbarHeight + "px");
 }
 
+function toggleGroupColorDropdown() {
+    groupColorDropdownActive = !groupColorDropdownActive;
+    groupColorDropdown.hidden = !groupColorDropdownActive;
+}
+
+function doSelectGroupColor(colorObj) {
+    currentGroupColorName = colorObj.name;
+    currentGroupColorRGB = colorObj.hex;
+    groupColorSelector.innerHTML = `<span style="background:${currentGroupColorRGB}"></span> ${currentGroupColorName}`;
+    toggleGroupColorDropdown();
+}
+
+function doCreateTabGroup(evt) {
+    let selectedItems = getSelectedItemsJQ();
+    let tabIDs = selectedItems.map(elt => elt.id);
+    console.log(`This would put tabs ${tabIDs} into a new group`);
+}
+
+function doUngroupTabs(event) {
+    console.log(`XXX: Implement doUngroupTabs`);
+}
+
+function doCloseGroupTabs(event) {
+    console.log(`XXX: Implement doCloseGroupTabs`);
+}
+
+function doToggleGroupView(event) {
+    console.log(`XXX: Implement doToggleGroupView`);
+}
+
+function doToggleColorDropdown(event) {
+    console.log(`XXX: Implement doToggleGroupView`);
+}
 
 function init() {
     var list = document.getElementById("list");
@@ -146,6 +193,44 @@ function init() {
 
     matchCloseTabs = /^(.*?)(s?)$/;
     processedUserEvent = false;
+
+    createTabGroupButton = document.getElementById("createTabGroup");
+    tabGroupNameTextField = document.getElementById("tabGroupName");
+    ungroupTabsButton = document.getElementById("ungroupTabs");
+    closeGroupTabsButton = document.getElementById("closeGroupTabs");
+    toggleGroupViewButton = document.getElementById("toggleGroupView");
+    groupColorSelector = document.getElementById("groupColorSelector");
+    groupColorDropdown = document.getElementById("groupColorDropdown");
+    groupColors = [
+	{ name: 'blue', hex: '#0053cb' },
+	{ name: 'cyan', hex: '#007792' },
+	{ name: 'grey', hex: '#5e6a77' },
+	{ name: 'green', hex: '#007700' },
+	{ name: 'orange', hex: '#ae2000' },
+	{ name: 'pink', hex: '#ad0059' },
+	{ name: 'purple', hex: '#8627a8' },
+	{ name: 'red', hex: '#820037' },
+	{ name: 'yellow', hex: '#985500' },
+    ];
+    groupColorDropdownActive = false;
+    currentGroupColorName = groupColors[0].name;
+    currentGroupColorRGB = groupColors[0].hex;
+
+    createTabGroupButton.addEventListener("mouseup", doCreateTabGroup, false);
+    ungroupTabsButton.addEventListener("mouseup", doUngroupTabs, false);
+    closeTabsButton.addEventListener("mouseup", doCloseGroupTabs, false);
+    toggleGroupViewButton.addEventListener("mouseup", doToggleGroupView, false);
+    groupColorSelector.addEventListener("mouseup", doToggleColorDropdown, false);
+
+    groupColors.forEach(color => {
+	const li = document.createElement('li');
+	const swatch = document.createElement('span');
+
+	swatch.style.backgroundColor = color.hex;
+	li.append(swatch, document.createTextNode(' ' + color.name));
+	li.addEventListener('click', doSelectGroupColor);
+	groupColorDropdown.appendChild(li);
+    });
 
     $("button").mouseover(doMouseOver);
     $("button").mouseout(doMouseOut);
@@ -1288,6 +1373,16 @@ function updateButtons() {
     if (newCloseTabsContent != "") {
 	closeTabsButton.textContent = newCloseTabsContent;
     }
+    if (browser.tabGroups) {
+	// Can we group these tabs?
+	if (selectedItemLength > 0) {
+	    let selectedItems = getSelectedItemsJQ();
+	    let someAreInAGroup = selectedItems.some(elt => elt.groupId !== -1);
+	    createTabGroupButton.disabled = someAreInAGroup;
+	} else {
+	    createTabGroupButton.disabled = true;
+	}
+    }
 }
 
 function updateURL() {
@@ -1977,10 +2072,15 @@ function initTabs() {
     //first tab is opened by default: SO -- for each tab that isn't the first one - hide the associated panel
     tabButtons.forEach((tabButton, index) => {
 	let tabPanel = tabPanels[index];
-	if (tabPanel.id != `tab${tabButton.id}Panel`) {
+	let baseName = tabButton.id.replace("show", "tab");
+	if (tabPanel.id != baseName) {
 	    console.log(`tabhunter: mismatched tabs and panels: tab ${i}:${tabButton.id} doesn't match panel ${tabPanel.id}`);
 	    return;
 
+	}
+	if (tabButton.id == "Groups" && !browser.tabGroups) {
+	    tabButton.disabled = true;
+	    return;
 	}
 	if (index === 0) {
 	    tabButton.setAttribute("aria-selected", "true");
