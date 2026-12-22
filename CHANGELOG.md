@@ -4,9 +4,9 @@
 
 All notable changes to Tabhunter are documented in this file.
 
-## [Unreleased]
+## [4.0.2] - 2026-12-22
 
-- Placeholder for upcoming changes
+- Fix issue 154 - broken up/down arrow regression
 
 ## [4.0.1] - 2026-12-17
 
