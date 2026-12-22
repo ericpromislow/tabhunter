@@ -17,8 +17,6 @@ var closeTabsButton;
 var matchCloseTabs;
 var showAudioButton;
 var hideDiscardedTabsButton;
-// var moveToWindowButton;
-// var showSearchTextAreaButton;
 var selectAllButton;
 var searchTextArea;
 var searchTextField;
@@ -29,7 +27,7 @@ var reloadTabsButton;
 var hasDiscardedTabs;
 var selectWindowTargetWidget;
 var activitySpan;
-// var finishMoveToWindowButton;
+var moveToWindowButton;
 <% if ENV['TARGET'] == 'firefox' %>
 var selectBookmarkTargetWidget;
 var finishMoveToBookmarkButton;
@@ -111,10 +109,6 @@ function init() {
     g_hideDiscardTabs = hideDiscardedTabsButton.checked;
     hasDiscardedTabs = false;
 
-    /* TODO: drop
-    moveToWindowButton = document.getElementById("moveToWindow");
-    moveToWindowButton.addEventListener("mouseup", showWindowMover, false);
-    */
     searchTextArea = document.getElementById("searchTextArea");
     /* TODO: drop
     showSearchTextAreaButton = document.getElementById("showSearchTextPanel");
@@ -131,10 +125,8 @@ function init() {
     reloadTabsButton.addEventListener("mouseup", doReloadTabs, false);
 
     selectWindowTargetWidget = document.getElementById("windowList");
-    /* TODO: drop
-    finishMoveToWindowButton = document.getElementById("doMoveToWindow");
-    finishMoveToWindowButton.addEventListener("mouseup", doMoveToWindowButton, false);
-    */
+    moveToWindowButton = document.getElementById("doMoveToWindow");
+    moveToWindowButton.addEventListener("mouseup", doMoveToWindowButton, false);
 <% if ENV['TARGET'] == 'firefox' %>
     selectBookmarkTargetWidget = document.getElementById("bookmarkList");
     finishMoveToBookmarkButton = document.getElementById("doMoveToBookmark");
@@ -1260,9 +1252,7 @@ function updateButtons() {
 
     // showAudioButton is always enabled
 
-    /* TODO: drop
-       finishMoveToWindowButton.disabled = otherDisabled;
-       */
+    moveToWindowButton.disabled = otherDisabled;
     discardTabsButton.disabled = otherDisabled;
     activateTabsButton.disabled = !hasDiscardedTabs || otherDisabled;
 
@@ -1523,16 +1513,6 @@ function onSearchTextAreaChanged(mutationList, observer) {
 		doHideSearchTextAreaDependencies();
 	    }
 	});
-}
-
-function showWindowMover() {
-    populateWindowPicker();
-<% if ENV['TARGET'] == 'firefox' %>
-    if (!g_bookmarkList) {
-	// Watch out -- this one is async
-	populateBookmarkPicker();
-    }
-<% end %>
 }
 
 function populateWindowPicker() {
@@ -1952,8 +1932,6 @@ function doSearchTextResume() {
 
 // >> tabpanels.js
 
-<% if true %>
-
 var tabsContainer
 var panelTabsList;
 var tabButtons;
@@ -2159,9 +2137,6 @@ function doMoveToBookmarkButton() {
     moveNextURL(null);
     } catch(ex) { console.log(ex); }
 }
-<% end %>
-
-
 <% end %>
 
 // << tabpanels.js
