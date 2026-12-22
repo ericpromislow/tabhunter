@@ -623,10 +623,7 @@ function processArrowKey_aux(event) {
 	event.stopPropagation();
 	event.preventDefault();
 	return;
-    } else if (event.target.id == "pattern") {
-	return;
-    }
-    if (keyName == "A" && (mask & (SHIFT_KEY|CTRL_KEY|ALT_KEY)) == (SHIFT_KEY|CTRL_KEY)) {
+    } else if (keyName == "A" && (mask & (SHIFT_KEY|CTRL_KEY|ALT_KEY)) == (SHIFT_KEY|CTRL_KEY)) {
 	doSelectAll();
 	event.stopPropagation();
 	event.preventDefault();
@@ -637,19 +634,28 @@ function processArrowKey_aux(event) {
 	if (selectedIndex <= 0) {
 	    return;
 	}
-	newSelectedIndex = selectedIndex - 1;
+	if (event.altKey || event.metaKey) {
+	    newSelectedIndex = 0;
+	} else {
+	    newSelectedIndex = selectedIndex - 1;
+	}
     } else if (keyName == "ArrowDown") {
 	if (selectedIndex >= matchedItems.length - 1) {
 	    return;
 	}
-	newSelectedIndex = selectedIndex + 1;
-    } else if (keyName == "ArrowLeft") {
-	moveTabLeft();
-	return;
-    } else if (keyName == "ArrowRight") {
-	moveTabRight();
-	return;
+	if (event.altKey || event.metaKey) {
+	    newSelectedIndex = matchedItems.length - 1;
+	} else {
+	    newSelectedIndex = selectedIndex + 1;
+	}
     } else {
+	if (event.target.id != "pattern") {
+	    if (keyName == "ArrowLeft") {
+		moveTabLeft();
+	    } else if (keyName == "ArrowRight") {
+		moveTabRight();
+	    }
+	}
 	return;
     }
     var li = tablist.childNodes[newSelectedIndex];
