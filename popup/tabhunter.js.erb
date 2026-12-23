@@ -62,6 +62,8 @@ var searchTextPauseNow, searchTextCancelNow, currentSearcher;
 
 var statusBarTimeout;
 
+var processedUserEvent;
+
 function setListScrollbarHeight(list) {
     let scrollbar = document.createElement("div");
     scrollbar.style.cssText = "position: absolute; left: -10000px; top: -10000px; width: 100px; height: 100px; overflow: scroll;";
@@ -75,6 +77,7 @@ function setListScrollbarHeight(list) {
     list.style.setProperty("--list-horizontal-scrollbar-height", scrollbarHeight + "px");
 }
 
+
 function init() {
     var list = document.getElementById("list");
     mainPattern = document.getElementById("pattern");
@@ -85,10 +88,10 @@ function init() {
     tablist = list;
     setListScrollbarHeight(list);
 
-    mainPattern.addEventListener("input", onPatternChanged, false);
-    searchTextField.addEventListener("input", onSearchTextFieldChanged, false);
-    searchTextField.addEventListener("keydown", onSearchTextFieldKeyup, true);
-    document.addEventListener("keydown", processArrowKey, false);
+    mainPattern.addEventListener("input", wrapUserEvent(onPatternChanged), false);
+    searchTextField.addEventListener("input", wrapUserEvent(onSearchTextFieldChanged), false);
+    searchTextField.addEventListener("keydown", wrapUserEvent(onSearchTextFieldKeyup), true);
+    document.addEventListener("keydown", wrapUserEvent(processArrowKey), false);
     activitySpan = document.getElementById("activity");
 
     document.getElementById("go").addEventListener("mouseup", doGoButton, false);
@@ -142,6 +145,7 @@ function init() {
     searchTextCancelButton.addEventListener("mouseup", doSearchTextCancel, false);
 
     matchCloseTabs = /^(.*?)(s?)$/;
+    processedUserEvent = false;
 
     $("button").mouseover(doMouseOver);
     $("button").mouseout(doMouseOut);
@@ -169,6 +173,13 @@ function init() {
 	restoreAudioSetting();
     };
     browser.storage.local.get("pattern").then(gotPatternOK, gotPatternErr);
+}
+
+function wrapUserEvent(fn) {
+    return function(event) {
+	processedUserEvent = true;
+	fn(event);
+    }
 }
 
 function selectPattern() {
@@ -726,6 +737,10 @@ function onPatternChanged(event, calledFromInit) {
 	return;
     }
     makeListFromMatchedItems();
+    if (calledFromInit && !processedUserEvent) {
+	processedUserEvent = true;
+	setTimeout(selectPattern, 200);
+    }
 }
 
 function buildMatchedItemsArray(pattern) {

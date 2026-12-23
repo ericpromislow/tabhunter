@@ -4,6 +4,10 @@
 
 All notable changes to Tabhunter are documented in this file.
 
+## [4.0.4] - 2026-12-22
+
+- Fix issue 155 - ensure non-empty pattern is selected on startup
+
 ## [4.0.3] - 2026-12-22
 
 - Fix issue 153 - move-tabs regression
