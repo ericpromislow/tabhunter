@@ -1,0 +1,148 @@
+/* colorpicker.css -- See LICENSE.txt for copyright and license details. */
+
+/* For div id="groupColorPicker */
+
+div#newGroupNameDiv {
+  box-sizing: border-box;
+  font-family: "Arial";
+}
+
+:root {
+  color-scheme: light;
+  --gcp-field-bg: #ffffff;
+  --gcp-hover: #eeeeee;
+  --gcp-accent: #1769aa;
+  --gcp-shadow: #0002;
+  --gcp-border: #cccccc;
+  --gcp-swatch-border: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --gcp-field-bg: #353535;
+    --gcp-hover: #454545;
+    --gcp-accent: #70baff;
+    --gcp-shadow: #0008;
+    --gcp-border: #606060;
+    --gcp-swatch-border: orange; /* #ffffff; */
+  }
+}
+
+/*
+* {
+  box-sizing: border-box;
+}
+*/
+
+div.field {
+  margin-bottom: 1.25rem;
+}
+
+div.field label {
+  display: inline;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+div.groupsField input {
+  width: 70%;
+  padding: 0.65rem 0.75rem;
+  border-radius: 5px;
+}
+
+div.groupsField input:focus,
+div.groupsField button:focus-visible {
+  outline: 2px solid var(--gcp-accent);
+  outline-offset: 2px;
+}
+
+div.groupsField input[readonly] {
+  opacity: 0.8;
+  cursor: default;
+}
+
+/* Color dropdown */
+
+div#newGroupColor {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+div#newGroupColor {
+  position: relative;
+}
+
+div#colorPicker {
+  position: relative;
+}
+
+button#colorDropdownButton.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 10em;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--gcp-border);
+  border-radius: 5px;
+  background: var(--gcp-field-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#colorDropdownButton::after {
+  content: "▾";
+  margin-left: 1rem;
+}
+
+.dropdown-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--gcp-border);
+  border-radius: 6px;
+  background: var(--gcp-field-bg);
+  box-shadow: 0 4px 12px var(--gcp-shadow);
+}
+
+.dropdown-menu[hidden] {
+  display: none;
+}
+
+.color-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.color-option:hover,
+.color-option:focus-visible {
+  background: var(--gcp-hover);
+}
+
+.color-swatch {
+  display: inline-block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--gcp-swatch-border);
+  border-radius: 4px;
+}

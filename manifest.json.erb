@@ -19,6 +19,7 @@ target = ENV['TARGET'] or die("build.sh.erb: TARGET not set") %>{
     "default_title": "Tabhunter",
     "default_popup": "popup/tabhunter.html"
   },
+<% if target == 'firefox' %>
   "commands": {
     "_execute_browser_action": {
       "suggested_key": {
@@ -28,6 +29,17 @@ target = ENV['TARGET'] or die("build.sh.erb: TARGET not set") %>{
       }
     }
   },
+<% else %>
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "mac": "MacCtrl+Shift+T",
+        "windows": "Alt+Shift+S",
+        "linux": "Ctrl+5"
+      }
+    }
+  },
+<% end %>
   "default_locale": "en",
   "description": "Wade through all your tabs fast",
 <% if target == 'firefox' %>

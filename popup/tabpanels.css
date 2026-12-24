@@ -5,15 +5,6 @@
     --color-black: var(--color-text);
     --color-tab-selected: var(--color-text);
     --color-beige: var(--color-surface);
-    /*color: var(--color-black);*/
-    /*background-color: var(--color-light);*/
-    /*font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;*/
-    /*line-height: 2;*/
-    /*font-weight: 400;*/
-    /*font-synthesis: none;*/
-    /*text-rendering: optimizeLegibility;*/
-    /*-webkit-font-smoothing: antialiased;*/
-    /*-moz-osx-font-smoothing: grayscale;*/
 }
 
 #tabsDemo {
@@ -29,20 +20,6 @@
     background: var(--color-surface);
     box-shadow: 0 1px 4px rgb(0 0 0 / 5%);
 }
-
-/*
-ul#tabsList {
-    display: flex;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    gap: 3rem;
-}
-ul#tabsList  li a.tab {
-    color: var(--color-black);
-    text-underline-offset: 0.5rem;
-}
-*/
 
 /* Panel navigation */
 

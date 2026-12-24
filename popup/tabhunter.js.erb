@@ -64,19 +64,7 @@ var statusBarTimeout;
 
 var processedUserEvent;
 
-// Tabgroup stuff
-
 var createTabGroupButton;
-var tabGroupNameTextField;
-var ungroupTabsButton;
-var closeGroupButton;
-var toggleGroupViewButton;
-var groupColorSelector;
-var groupColorDropdown;
-var groupColors;
-var groupColorDropdownActive;
-var currentGroupColorName;
-var currentGroupColorRGB;
 
 function setListScrollbarHeight(list) {
     let scrollbar = document.createElement("div");
@@ -89,40 +77,6 @@ function setListScrollbarHeight(list) {
     let scrollbarHeight = scrollbar.offsetHeight - scrollbar.clientHeight;
     document.body.removeChild(scrollbar);
     list.style.setProperty("--list-horizontal-scrollbar-height", scrollbarHeight + "px");
-}
-
-function toggleGroupColorDropdown() {
-    groupColorDropdownActive = !groupColorDropdownActive;
-    groupColorDropdown.hidden = !groupColorDropdownActive;
-}
-
-function doSelectGroupColor(colorObj) {
-    currentGroupColorName = colorObj.name;
-    currentGroupColorRGB = colorObj.hex;
-    groupColorSelector.innerHTML = `<span style="background:${currentGroupColorRGB}"></span> ${currentGroupColorName}`;
-    toggleGroupColorDropdown();
-}
-
-function doCreateTabGroup(evt) {
-    let selectedItems = getSelectedItemsJQ();
-    let tabIDs = selectedItems.map(elt => elt.id);
-    console.log(`This would put tabs ${tabIDs} into a new group`);
-}
-
-function doUngroupTabs(event) {
-    console.log(`XXX: Implement doUngroupTabs`);
-}
-
-function doCloseGroupTabs(event) {
-    console.log(`XXX: Implement doCloseGroupTabs`);
-}
-
-function doToggleGroupView(event) {
-    console.log(`XXX: Implement doToggleGroupView`);
-}
-
-function doToggleColorDropdown(event) {
-    console.log(`XXX: Implement doToggleGroupView`);
 }
 
 function init() {
@@ -195,42 +149,6 @@ function init() {
     processedUserEvent = false;
 
     createTabGroupButton = document.getElementById("createTabGroup");
-    tabGroupNameTextField = document.getElementById("tabGroupName");
-    ungroupTabsButton = document.getElementById("ungroupTabs");
-    closeGroupTabsButton = document.getElementById("closeGroupTabs");
-    toggleGroupViewButton = document.getElementById("toggleGroupView");
-    groupColorSelector = document.getElementById("groupColorSelector");
-    groupColorDropdown = document.getElementById("groupColorDropdown");
-    groupColors = [
-	{ name: 'blue', hex: '#0053cb' },
-	{ name: 'cyan', hex: '#007792' },
-	{ name: 'grey', hex: '#5e6a77' },
-	{ name: 'green', hex: '#007700' },
-	{ name: 'orange', hex: '#ae2000' },
-	{ name: 'pink', hex: '#ad0059' },
-	{ name: 'purple', hex: '#8627a8' },
-	{ name: 'red', hex: '#820037' },
-	{ name: 'yellow', hex: '#985500' },
-    ];
-    groupColorDropdownActive = false;
-    currentGroupColorName = groupColors[0].name;
-    currentGroupColorRGB = groupColors[0].hex;
-
-    createTabGroupButton.addEventListener("mouseup", doCreateTabGroup, false);
-    ungroupTabsButton.addEventListener("mouseup", doUngroupTabs, false);
-    closeTabsButton.addEventListener("mouseup", doCloseGroupTabs, false);
-    toggleGroupViewButton.addEventListener("mouseup", doToggleGroupView, false);
-    groupColorSelector.addEventListener("mouseup", doToggleColorDropdown, false);
-
-    groupColors.forEach(color => {
-	const li = document.createElement('li');
-	const swatch = document.createElement('span');
-
-	swatch.style.backgroundColor = color.hex;
-	li.append(swatch, document.createTextNode(' ' + color.name));
-	li.addEventListener('click', doSelectGroupColor);
-	groupColorDropdown.appendChild(li);
-    });
 
     $("button").mouseover(doMouseOver);
     $("button").mouseout(doMouseOut);
@@ -772,6 +690,10 @@ function processArrowKey_aux(event) {
 
 function onListItemClick(event) {
     var i = event.target.visibleIndex;
+    if (i === undefined) {
+	console.log(`QQQ: No visibleIndex for target ${event.target.nodeName}`);
+	return;
+    }
     var mask = getModifierMask(event);
 
     if (mask == SHIFT_KEY && lastClickedIndex > -1) {

@@ -1,9 +1,11 @@
+<!-- -*- Mode: html; indent-tab-mode: nil; html-indent-level: 2 -*- -->
 <!DOCTYPE html>
 <!-- tabhunter.html -:- See LICENSE.txt for copyright and license details. -->
 <html lang="en">
   <head>
     <link href="tabhunter.css" rel="stylesheet" type="text/css" />
     <link href="tabpanels.css" rel="stylesheet" type="text/css" />
+    <link href="colorpicker.css" rel="stylesheet" type="text/css" />
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <script src="jquery-3.5.1.slim.min.js"></script>
@@ -12,6 +14,7 @@
 <% end %>
     <script src="punycode.js"></script>
     <script src="tabhunter.js"></script>
+    <script src="groups.js"></script>
     <script src="prefs.js"></script>
   </head>
   <body id="body">
@@ -162,21 +165,40 @@
                 id="tabGroupsPanel"
                 aria-labelledby="tabGroupsPanel"
                 role="tabpanel"
-              >
-                <div id="groupButtons" class="buttondiv">
+		>
+		<div id="groupButtons" class="field">
+		  <div class="groupsField" id="newGroupNameDiv">
+		    <label for="newGroupName">Group name:</label>
+		    <input
+		      type="text"
+		      id="newGroupName"
+		      name="newGroupName"
+		      placeholder="group-N"
+		      >
+		  </div>
+
+		  <div class="groupsField" id="newGroupColor">
+		    <label for="newGroupColor" id="newGroupColorLabel">Group Color:</label>
+		    <div class="dropdown-wrapper" id="colorPicker">
+		      <button
+			type="button"
+			class="dropdown-trigger"
+			id="colorDropdownButton"
+			aria-expanded="false"
+			aria-haspopup="true"
+			>snorb</button>
+		      <ul class="dropdown-menu" id="groupColorOptions"
+			  hidden>
+		      </ul>
+		    </div><!-- dev#colorPicker.dropdown-wrapper-->
+                  </div><!-- div#newGroupColor -->
+
                   <button type="button" class="button" id="createTabGroup">Group Tabs</button>
-                  <div id="groupColorPicker">
-                      <div class="gcpColorPickerWrapper">
-                        <span id="groupColorSelector"></span>
-                        <ul class="dropdown" id="groupColorDropdown" hidden></ul>
-                      </div><!-- div.gcpColorPickerWrapper -->
-                  </div><!-- div#groupColorPicker -->
-                  <span>
-                    <input type="text" class="xtext" name="tabGroupName" id="tabGroupName" />
-                    <label class="text" for="tabGroupName">Tab Group Name:</label>
-                  </span>
+
                   <button type="button" class="button" id="ungroupTabs">Ungroup Tabs</button>
-                  <button type="button" class="button" id="closeGroup">Close Full Group</button>
+
+                  <button type="button" class="button" id="closeGroupTabs">Close Full Group</button>
+
                   <div id="toggleGroupViewDiv" class="buttondiv">
                     <span>
                       <input type="checkbox" class="xbutton" name="toggleGroupView" id="toggleGroupView" value="toggleGroupView" />
