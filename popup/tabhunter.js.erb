@@ -1474,6 +1474,27 @@ function showSearchTextArea() {
     prepareForSearching();
 }
 
+function showGroupsArea() {
+    if (!thColorpicker) {
+	//TODO: Put in a <groups aren't supported> message
+	return;
+    }
+    console.log(`QQQ: >> showGroupsArea`);
+    originalMatchedItems = [].concat(matchedItems);
+    console.table(thColorpicker);
+    const showingGroups = thColorpicker.showingGroups();
+    thColorpicker.updateButtons(showingGroups);
+    if (showingGroups) {
+	//TODO:
+	// clear the list and put in all the groups
+    } else {
+	//TODO:
+	// maybe indicate which items are in which groups
+    }
+    //TODO: Add sort by group (by group name)
+    console.log(`QQQ: << showGroupsArea`);
+}
+
 async function prepareForSearching() {
     originalMatchedItems = [].concat(matchedItems);
     tabIDsForSearching = [];
@@ -2031,7 +2052,7 @@ function setActiveTab(clickedTab) {
 	console.log("Tabhunter: You ain't goin nowhere")
 	return;
     }
-    if (selectedTab.id == "SearchText") {
+    if (selectedTab.id == "showSearchTextPanel") {
 	leaveSearchTextPanel();
     }
     selectedTab.setAttribute("aria-selected", false);
@@ -2050,7 +2071,7 @@ function setActiveTab(clickedTab) {
     selectedTab.setAttribute("aria-selected", true);
     selectedTab.classList.add("active");
 
-    if (selectedTab.id == "Move") {
+    if (selectedTab.id == "showMovePanel") {
 	populateWindowPicker();
 <% if ENV['TARGET'] == 'firefox' %>
         if (!g_bookmarkList) {
@@ -2058,8 +2079,10 @@ function setActiveTab(clickedTab) {
             populateBookmarkPicker();
 	}
 <% end %>
-    } else if (selectedTab.id == "SearchText") {
+    } else if (selectedTab.id == "showSearchTextPanel") {
 	showSearchTextArea();
+    } else if (selectedTab.id == "showGroupsPanel") {
+	showGroupsArea();
     }
     selectedPanel.removeAttribute("hidden");
 }

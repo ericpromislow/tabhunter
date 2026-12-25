@@ -149,10 +149,24 @@ function setColor(_event, color) {
     colorDropdownButton.focus();
 }
 
+function showingGroups() {
+    return toggleGroupViewButton.checked;
+}
+
+function updateButtons(showingGroups) {
+    if (showingGroups) {
+    } else {
+    }
+    console.log(`QQQ: groups:updateButtons(showingGroups:${showingGroups})`);
+}
+
     return {
 	init: function () {
 	    return init();
 	},
+	showingGroups,
+	updateButtons,
+	
     __BOSCO__ : null
 };
 });
