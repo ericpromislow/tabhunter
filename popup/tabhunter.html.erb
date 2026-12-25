@@ -167,16 +167,8 @@
                 role="tabpanel"
 		>
 		<div id="groupButtons" class="field">
-		  <div class="groupsField" id="newGroupNameDiv">
-		    <label for="newGroupName">Group name:</label>
-		    <input
-		      type="text"
-		      id="newGroupName"
-		      name="newGroupName"
-		      placeholder="group-N"
-		      >
-		  </div>
 
+		 <div id="groupNewGroupSettings">
 		  <div class="groupsField" id="newGroupColor">
 		    <label for="newGroupColor" id="newGroupColorLabel">Group Color:</label>
 		    <div class="dropdown-wrapper" id="colorPicker">
@@ -192,6 +184,17 @@
 		      </ul>
 		    </div><!-- dev#colorPicker.dropdown-wrapper-->
                   </div><!-- div#newGroupColor -->
+
+		  <div class="groupsField" id="newGroupNameDiv">
+		    <label for="newGroupName">Name:</label>
+		    <input
+		      type="text"
+		      id="newGroupName"
+		      name="newGroupName"
+		      placeholder="group-N"
+		      >
+		  </div>
+		 </div><!-- div#groupNewGroupSettings -->
 
                   <button type="button" class="button" id="createTabGroup">Group Tabs</button>
 

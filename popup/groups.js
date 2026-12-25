@@ -64,17 +64,13 @@ function init() {
 	swatch.className = "color-swatch";
 	swatch.style.backgroundColor = color.hex;
 
+
 	name.textContent = color.name;
 
-	button.append(swatch, name);
-
+	button.append(swatch, document.createTextNode(' '), name);
 	button.addEventListener("click", () => setColor(event, color));
 
 	li.appendChild(button);
-	swatch.style.backgroundColor = color.hex;
-	li.append(swatch, document.createTextNode(' '));
-	// li.append(swatch, document.createTextNode(' ' + color.name));
-	li.addEventListener('click', (event) => setColor(event, color));
 	colorDropdownMenu.appendChild(li);
     });
     
