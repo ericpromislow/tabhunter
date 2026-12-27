@@ -160,6 +160,7 @@ async function init() {
     let observerOptions = {
       attributes: true
     };
+    window.tabhunter.modules.tabdata.setWindowCounter(windowCounter);
     let observer = new MutationObserver(onSearchTextAreaChanged);
     observer.observe(searchTextArea, observerOptions);
 
@@ -174,6 +175,17 @@ async function init() {
     // maybe no need to wait on this one
     populateTabList();
     console.log(`QQQ: +populateTabList`);
+}
+
+async function onTabdataChange() {
+    console.log(`QQQ: >> main:onTabdataChange`);
+    populateTabList();
+    console.log(`QQQ: << main:onTabdataChange`);
+}
+
+function doSubscriptions() {
+    console.log(`QQQ: >> main:doSubscriptions - subscribing to ${onTabdataChange}`);
+    window.tabhunter.modules.tabdata.subscribe(onTabdataChange);
 }
 
 async function getPref(prefName) {
@@ -214,7 +226,7 @@ async function getHideDiscardTabsSetting() {
 
 async function getStorageSettings() {
     try {
-        const storage = browser.storage.local.get();
+        const storage = await browser.storage.local.get();
         if ('searchTextField' in storage) {
             searchTextField.value = storage['searchTextField'];
             enableSearchTextButton(searchTextField);
@@ -443,7 +455,6 @@ async function populateTabList() {
         //console.log("Elapsed time to " + cmd + ": " + ((t2 - t1)/1000) + " msec");
     }
 
-    window.tabhunter.modules.tabdata.setWindowCounter(windowCounter);
     g_windowInfoArray = await window.tabhunter.modules.tabdata.getWindows();
     console.log(`QQQ: g_windowInfoArray: ${g_windowInfoArray.length} items`);
     items = await window.tabhunter.modules.tabdata.getTabs();
@@ -2251,14 +2262,22 @@ function doMoveToBookmarkButton() {
 }
 <% end %>
 
+async function reloadPrefsAndMatches() {
+    console.log(`QQQ >> reloadPrefsAndMatches`);
+    await getStorageSettings();
+    populateTabList();
+    console.log(`QQQ << reloadPrefsAndMatches`);
+}
+
 // << tabpanels.js
 
 return {
-    init: function () {
+    init2: function () {
         initTabs();
         return init();
     },
-    reloadPrefsAndMatches: getStorageSettings,
+    doSubscriptions,
+    reloadPrefsAndMatches,
     __BOSCO__ : null
 };
 
@@ -2550,8 +2569,8 @@ $(document).ready(async function() {
     console.log(`QQQ modules.tabdata:`);
     console.table(window.tabhunter.modules.tabdata);
     await waitForDefined(() => window.tabhunter.modules.tabdata.getTabs !== undefined, 1000);
-    window.tabhunter.modules.tabdata.subscribe(thMain.updateTabs);
     console.log(`QQQ -thMain.init();`);
-    await thMain.init();
+    await thMain.init2();
     console.log(`QQQ +thMain.init();`);
+    thMain.doSubscriptions();
 });

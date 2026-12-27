@@ -18,12 +18,12 @@ var pendingTabsRebuild;
 var windowCounter; // shared with main module
 
 const GET_ALL_PROPERTIES = {populate: true, windowTypes: ['normal']};
-const TAB_INTERVAL = 50; // msec
+const TAB_INTERVAL = 5; // msec
 
 var utils; // module
 
 function init() {
-    t1 = (new Date()).valueOf();
+    t1 = 0
     windows = [];
     tabItems = [];
     listeners = [];
@@ -48,6 +48,12 @@ function init() {
 }
 
 async function processPendingTasks() {
+    console.log(`QQQ: >> processPendingTasks: pendingWindowRebuild:${pendingWindowRebuild}, pendingTabsRebuild:${pendingTabsRebuild}`);
+    if (t1 !== 0) {
+        t2 = (new Date()).valueOf();
+        console.log("tabhunter: processPendingTasks fired: time since last event: " + ((t2 - t1)/1000) + " msec");
+        t1 = 0
+    }
     pendingTimeout = 0;
     let notify = false;
     if (pendingWindowRebuild) {
@@ -62,7 +68,8 @@ async function processPendingTasks() {
     }
     if (notify) {
         listeners.forEach(listener => {
-            listener.notify("updated tabs");
+            console.log(`QQQ: Notifying listener ${listener}...`);
+            listener("updated tabs");
         })
     }
 }
@@ -75,20 +82,32 @@ async function processPendingTasks() {
 
 function handleUpdateTabs(evt) {
     if (window.tabhunter.debug) {
-        console.log("tabhunter: updating tabs on event ${evt}");
+        console.log(`tabhunter: updating tabs on event ${evt}`);
+    }
+    if (t1 !== 0) {
+        t2 = (new Date()).valueOf();
+        console.log("tabhunter: Time since last event: " + ((t2 - t1)/1000) + " msec");
+        t1 = (new Date()).valueOf();
     }
     clearTimeout(pendingTimeout);
     pendingTabsRebuild = true;
     pendingTimeout = setTimeout(processPendingTasks, TAB_INTERVAL);
+    console.log(`tabhunter: done pendingTimeout for tabs: ${pendingTimeout}`);
 }
 
-function handleUpdateWindows() {
+function handleUpdateWindows(evt) {
     if (window.tabhunter.debug) {
-        console.log("tabhunter: updating windows on event ${evt}");
+        console.log(`tabhunter: updating windows on event ${evt}`);
+    }
+    if (t1 !== 0) {
+        t2 = (new Date()).valueOf();
+        console.log("tabhunter: Time since last event: " + ((t2 - t1)/1000) + " msec");
+        t1 = (new Date()).valueOf();
     }
     clearTimeout(pendingTimeout);
     pendingWindowRebuild = true;
     pendingTimeout = setTimeout(processPendingTasks, TAB_INTERVAL);
+    console.log(`tabhunter: done pendingTimeout for windows: ${pendingTimeout}`);
 }
 
 // Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl, tab#audible]
@@ -140,7 +159,7 @@ async function updateWindows() {
 
 async function updateTabs() {
     await getWindows();
-    tabItems.slice(0);
+    tabItems.splice(0);
     if (window.tabhunter.debug) {
         endTime("tabhunter: getting tabs for " + (windows.length) + " windows");
     }
@@ -176,6 +195,7 @@ async function getTabs() {
 }
 
 function subscribe(listener) {
+    console.log(`QQQ: tabdata.js: got a subscriber: ${listener}`);
     listeners.push(listener)
 }
 
