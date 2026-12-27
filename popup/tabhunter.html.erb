@@ -13,9 +13,10 @@
     <script src="browser-polyfill.min.js"></script>
 <% end %>
     <script src="punycode.js"></script>
-    <script src="tabhunter.js"></script>
+    <script src="model/tabdata.js"></script>
     <script src="groups.js"></script>
     <script src="prefs.js"></script>
+    <script src="tabhunter.js" defer></script>
   </head>
   <body id="body">
   <div id="tabhunter">
@@ -94,6 +95,7 @@
                 <input type="checkbox" class="xbutton" name="sortByReverse" id="sortByReverse"
                        value="false"
                        />
+		<!-- TODO: sort by containing group name (alpha, groupless after -->
                 <label for="sortByReverse">Reverse Sort</label>
                </fieldset>
              </div><!-- div.tab-panel#tabSortPanel -->

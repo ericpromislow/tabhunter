@@ -1,11 +1,11 @@
 TARGET=firefox
-VERSION=4.1.0.6
+VERSION=4.1.0.7
 
 TDIR=build/${TARGET}
 TBDIR=$(TDIR)/build
 ZIPPER=$(TBDIR)/tabhunter-$(TARGET)-$(VERSION).zip
 TDIRS=$(TDIR) $(TDIR)/build $(TDIR)/_locales $(TDIR)/_locales/en $(TDIR)/icons \
-	$(TDIR)/popup $(TDIR)/content
+	$(TDIR)/popup $(TDIR)/popup/model $(TDIR)/content
 
 SOURCES=$(TDIR) $(TBDIR) $(TDIR)/_locales $(TDIR)/_locales/en		\
 		$(TDIR)/icons $(TDIR)/popup				\
@@ -26,7 +26,8 @@ SOURCES=$(TDIR) $(TBDIR) $(TDIR)/_locales $(TDIR)/_locales/en		\
 		$(TDIR)/popup/tabhunter.css				\
 		$(TDIR)/popup/tabhunter.html				\
 		$(TDIR)/popup/tabhunter.js				\
-		$(TDIR)/popup/groups.js				\
+		$(TDIR)/popup/model/tabdata.js				\
+		$(TDIR)/popup/groups.js					\
 		$(TDIR)/popup/colorpicker.css				\
 		$(TDIR)/popup/tabpanels.css
 
@@ -48,7 +49,8 @@ $(ZIPPER): $(SOURCES)
 build:
 	mkdir -p $@
 
-$(TDIR) $(TDIR)/build $(TDIR)/_locales $(TDIR)/_locales/en $(TDIR)/icons $(TDIR)/popup $(TDIR)/content:
+$(TDIR) $(TDIR)/build $(TDIR)/_locales $(TDIR)/_locales/en \
+		$(TDIR)/icons $(TDIR)/popup $(TDIR)/popup/model $(TDIR)/content:
 	mkdir -p $@
 
 $(TDIR)/_locales/en/messages.json: _locales/en/messages.json
@@ -136,6 +138,11 @@ $(TDIR)/popup/colorpicker.css: popup/colorpicker.css
 
 $(TDIR)/popup/prefs.html: popup/prefs.html.erb popup/_prefs.html.erb Makefile
 	TARGET=${TARGET} VERSION=${VERSION} erb -T 2 $< > $@
+
+$(TDIR)/popup/model : popup/model
+
+$(TDIR)/popup/model/tabdata.js : popup/model/tabdata.js
+	cp $< $@
 
 tarSource: tabhunter.tgz
 

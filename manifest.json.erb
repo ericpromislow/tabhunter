@@ -68,10 +68,10 @@ target = ENV['TARGET'] or die("build.sh.erb: TARGET not set") %>{
   },
   "permissions": [
     "activeTab",
+    "bookmarks",
     "clipboardWrite",
     "storage",
 <% if target == 'firefox' %>
-    "bookmarks",
     "<all_urls>",
 <% else %>
     "scripting",

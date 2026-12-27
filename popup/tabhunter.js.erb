@@ -1,7 +1,9 @@
+// -*- Mode: js-mode; indent-tabs-mode: nil; js-indent-level: 4 -*-
 // tabhunter.js -- See LICENSE.txt for copyright and license details.
-// -*- Mode: javascript; indent-tab-mode: nil; js-indent-level: 4 -*-
 
 var thMainFunc = (function() {  //    })
+
+const PANEL_TAB_GROUPS = "showGroupsPanel"
 
 var items = [];
 var selectedIndex;    // visible
@@ -29,6 +31,7 @@ var selectWindowTargetWidget;
 var activitySpan;
 var moveToWindowButton;
 <% if ENV['TARGET'] == 'firefox' %>
+// TODO: chrome does bookmarks now
 var selectBookmarkTargetWidget;
 var finishMoveToBookmarkButton;
 var g_bookmarkList = null;
@@ -79,7 +82,8 @@ function setListScrollbarHeight(list) {
     list.style.setProperty("--list-horizontal-scrollbar-height", scrollbarHeight + "px");
 }
 
-function init() {
+async function init() {
+    console.log(`QQQ: >> tabhunter.js.erb::init`);
     var list = document.getElementById("list");
     mainPattern = document.getElementById("pattern");
     searchTextField = document.getElementById("searchText");
@@ -159,89 +163,63 @@ function init() {
     let observer = new MutationObserver(onSearchTextAreaChanged);
     observer.observe(searchTextArea, observerOptions);
 
-    var gotPatternOK = function(item) {
-        if ('pattern' in item) {
-            mainPattern.value = item.pattern;
+    // And await all the things now
+    await getSavedPattern();
+    await getShowAudioSetting();
+    await getHideDiscardTabsSetting();
+    await getStorageSettings();
+<% if ENV['TARGET'] == 'firefox' %>
+        await getCurrentTheme();
+<% end %>
+    // maybe no need to wait on this one
+    populateTabList();
+    console.log(`QQQ: +populateTabList`);
+}
+
+async function getPref(prefName) {
+    try {
+        const item = await browser.storage.local.get(prefName);
+        if (prefName in item) {
+            return [true, item[prefName]];
         } else {
-            mainPattern.value = '';
+            return [false, ""];
         }
-        selectPattern();
-        restoreAudioSetting();
-    };
-    var gotPatternErr = function(err) {
-        restoreAudioSetting();
-    };
-    browser.storage.local.get("pattern").then(gotPatternOK, gotPatternErr);
-}
-
-function wrapUserEvent(fn) {
-    return function(event) {
-        processedUserEvent = true;
-        fn(event);
+    } catch(ex) {
+        console.log(`tabhunter: error getting previous pattern: ${ex}`);
+        return [false, ""];
+        mainPattern.value = '';
     }
 }
 
-function selectPattern() {
-    mainPattern.focus();
-    if (mainPattern.value) {
-        mainPattern.select();
+async function getSavedPattern() {
+    const [hasPref, value] = await getPref("pattern");
+    mainPattern.value = hasPref ? value : "";
+}
+
+async function getShowAudioSetting() {
+    const [hasPref, value] = await getPref("showAudio");
+    if (hasPref) {
+        g_showAudio = value;
+        showAudioButton.checked = g_showAudio;
     }
 }
 
-function restoreAudioSetting() {
-    var gotSettingOK = function(item) {
-        if ('showAudio' in item) {
-            g_showAudio = item.showAudio;
-            showAudioButton.checked = g_showAudio;
-        }
-        if ('hideDiscardTabs' in item) {
-            g_hideDiscardTabs = item.hideDiscardTabs;
-            hideDiscardedTabsButton.checked = g_hideDiscardTabs;
-        }
-        restoreHideAudioSetting();
-    };
-    var gotSettingErr = function(err) {
-        restoreHideAudioSetting();
-    };
-    browser.storage.local.get("showAudio").then(gotSettingOK, gotSettingErr);
-}
-
-function restoreHideAudioSetting() {
-    var gotSettingOK = function(item) {
-        if ('hideDiscardTabs' in item) {
-            g_hideDiscardTabs = item.hideDiscardTabs;
-            hideDiscardedTabsButton.checked = g_hideDiscardTabs;
-        }
-        getCloseOnGoPref();
-    };
-    var gotSettingErr = function(err) {
-        populateTabList();
-    };
-    browser.storage.local.get("hideDiscardTabs").then(gotSettingOK, gotSettingErr);
-}
-
-function depx(pref) {
-    let p = /^(\d+).*/;
-    let m = p.exec(pref);
-    if (m) {
-        return parseInt(m[1], 10);
+async function getHideDiscardTabsSetting() {
+    const [hasPref, value] = await getPref("hideDiscardTabs");
+    if (hasPref) {
+        g_hideDiscardTabs = value;
+        hideDiscardedTabsButton.checked = g_hideDiscardTabs;
     }
-    return parseInt(pref, 10);
 }
 
-function px(size) {
-    return `${size}px`;
-}
-
-function getCloseOnGoPref() {
-    //TODO: fold the two closeOnGo settings and look for other
-    // settings that are in both prefs and outside it.
-    let gotPrefOK = function(item) {
-        if ('searchTextField' in item) {
-            searchTextField.value = item['searchTextField'];
+async function getStorageSettings() {
+    try {
+        const storage = browser.storage.local.get();
+        if ('searchTextField' in storage) {
+            searchTextField.value = storage['searchTextField'];
             enableSearchTextButton(searchTextField);
         }
-        let prefs = item["prefs"];
+        const prefs = storage["prefs"];
         if (prefs && 'sortBy' in prefs) {
             sortBy = comparisonFunctions[prefs['sortBy']];
         }
@@ -274,23 +252,74 @@ function getCloseOnGoPref() {
         }
         if (closeOnGo !== true && closeOnGo !== false) {
             closeOnGo = true;
-            let continueFuncOK = function() {
-                populateTabList();
-            };
-            let continueFuncErr = function(err) {
-                populateTabList();
-            };
-
-            browser.storage.local.set({"closeOnGo": closeOnGo}).then(continueFuncOK, continueFuncErr);
-        } else {
-            populateTabList();
         }
-    };
-    let gotPrefErr = function(err) {
-        console.log(`tabhunter: getCloseOnGoPref.gotPrefErr: err: ${err}`);
-        populateTabList();
-    };
-    browser.storage.local.get().then(gotPrefOK, gotPrefErr);
+    } catch(ex) {
+        console.log(`tabhunter: error getting storage: ${ex}`);
+    }
+}
+
+<% if ENV['TARGET'] == 'firefox' %>
+async function getCurrentTheme() {
+    try {
+        const theme = await browser.theme.getCurrent();
+        // Assume the worst
+        useDarkTheme = false;
+        if (theme.colors && 'popup' in theme.colors) {
+            let popupColor = theme.colors['popup'];
+            let rgbColor = new RGBColor(popupColor);
+            if (rgbColor.ok) {
+                let numDarkColors = 0;
+                let numBrightColors = 0;
+                ['r', 'g', 'b'].forEach(function(color) {
+                    if (rgbColor[color] < 255 / 3) {
+                        numDarkColors += 1;
+                    } else if (rgbColor[color] > (255 * 2 / 3)) { 
+                        numBrightColors += 1;
+                    }
+                });
+                if (numDarkColors >= 2 && numBrightColors == 0) {
+                    useDarkTheme = true;
+                }
+            }
+        } else {
+            //console.log("We're probably using the default theme");
+        }
+        if (useDarkTheme) {
+            ['body', 'input', 'ul#list', 'button', 'select'].forEach(function(selector) {
+                    $(selector).addClass('dark');
+                });
+        }
+    } catch(ex) {
+        console.log("tabhunter: error getting theme: " + err);
+    }
+}
+<% end %>
+
+function wrapUserEvent(fn) {
+    return function(event) {
+        processedUserEvent = true;
+        fn(event);
+    }
+}
+
+function selectPattern() {
+    mainPattern.focus();
+    if (mainPattern.value) {
+        mainPattern.select();
+    }
+}
+
+function depx(pref) {
+    let p = /^(\d+).*/;
+    let m = p.exec(pref);
+    if (m) {
+        return parseInt(m[1], 10);
+    }
+    return parseInt(pref, 10);
+}
+
+function px(size) {
+    return `${size}px`;
 }
 
 function WindowIndexThing() {
@@ -312,34 +341,6 @@ WindowIndexThing.prototype = {
     __EOT__: null
 }
 var windowCounter = new WindowIndexThing();
-
-// Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl, tab#audible]
-function makeTabItem(id, tab) {
-    windowCounter.intern(id);
-    let searchableUrl = tab.url;
-    if (tab.url) {
-        try {
-            let urlObject = new URL(tab.url);
-            if (urlObject.hostname.includes('xn--')) {
-                searchableUrl = tab.url.replace(urlObject.hostname, punycode.toUnicode(urlObject.hostname));
-            }
-        } catch (e) {
-            // ignore, probably not a punycode url or invalid url
-        }
-    }
-    return {
-      title: tab.title,
-      url: tab.url,
-      searchableUrl: searchableUrl,
-      windowID: id,
-      tabID: tab.id,
-      tabIndex: tab.index,
-      favIconUrl: tab.favIconUrl,
-      lastAccessed: tab.lastAccessed,
-      discarded: tab.discarded,
-      audible: tab.audible
-    };
-}
 
 function isForbiddenFavIconUrl(url) {
     return ['chrome://mozapps/skin/extensions/extensionGeneric-16.svg',
@@ -433,72 +434,39 @@ function pluralize(amt, term) {
     return `${amt} ${term}${suffix}`;
 }
 
-function populateTabList() {
+async function populateTabList() {
     selectedIndex = 0;
     lastClickedIndex = -1;
     g_currentItemHeight = null;
-    const getAllProperties = {populate: true, windowTypes: ['normal']}
     const endTime = function(cmd) {
         t2 = (new Date()).valueOf();
         //console.log("Elapsed time to " + cmd + ": " + ((t2 - t1)/1000) + " msec");
     }
-    const errGetAllWindows = function(err) {
-        if (showElapsedTimes) {
-            endTime("getting windows");
-        }
-        console.log(`tabhunter: errGetAllWindows: err: ${err}`);
-    }
 
-    const doGetAllWindows = function (windowInfoArray) {
-        g_windowInfoArray = windowInfoArray;
-        if (showElapsedTimes) {
-            endTime("getting " + (windowInfoArray.length) + " windows");
-            t1 = (new Date()).valueOf();
-        }
-        items.splice(0); // clear
-        //TODO: Use a heap array to make building a sorted list one item at a time
-        // an n . lg(n) operation
-        for (var windowInfo of windowInfoArray) {
-            var id = windowInfo.id;
-            var tabs = windowInfo.tabs;
-            for (var tab of tabs) {
-                if (tab.active && windowInfo.focused) {
-                    g_activeTab = tab.id;
-                }
-                // Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl
-                items.push(makeTabItem(id, tab));
-            }
-        }
-        if (showElapsedTimes) {
-            endTime("getting tabs");
-            t1 = (new Date()).valueOf();
-        }
-        items.sort(sortByWithReverseCheck);
-
-        if (showElapsedTimes) {
-            endTime("sorting tabs");
-            t1 = (new Date()).valueOf();
-        }
-        onPatternChanged(null, true);
-
-        if (showElapsedTimes) {
-            endTime("setting matched tabs");
-        }
-        // Need to do this in a setTimeout of 100 msec for reasons unknown
-        setTimeout(function() {
-            try {
-                selectPattern();
-            } catch(e) {
-                console.log("tabhunter: * mainPattern.focus(): " + e);
-            }
-        }, 100);
-    };
+    window.tabhunter.modules.tabdata.setWindowCounter(windowCounter);
+    g_windowInfoArray = await window.tabhunter.modules.tabdata.getWindows();
+    console.log(`QQQ: g_windowInfoArray: ${g_windowInfoArray.length} items`);
+    items = await window.tabhunter.modules.tabdata.getTabs();
+    console.log(`QQQ: tabs: ${items.length} items`);
     t1 = (new Date()).valueOf();
-    // Load all the tabs each time we show the popup.
-    //TODO: Maintain the tab list in the background processor, so we can show
-    // them faster here.
+    items.sort(sortByWithReverseCheck);
 
-    browser.windows.getAll(getAllProperties).then(doGetAllWindows, errGetAllWindows);
+    if (showElapsedTimes) {
+        endTime("sorting tabs");
+        t1 = (new Date()).valueOf();
+    }
+    onPatternChanged(null, true);
+    if (showElapsedTimes) {
+        endTime("setting matched tabs");
+    }
+    // Need to do this in a setTimeout of 100 msec for reasons unknown
+    setTimeout(function() {
+        try {
+            selectPattern();
+        } catch(e) {
+            console.log("tabhunter: * mainPattern.focus(): " + e);
+        }
+    }, 100);
 }
 
 function doMouseOver(eventData) {
@@ -2290,7 +2258,7 @@ return {
         initTabs();
         return init();
     },
-    reloadPrefsAndMatches: getCloseOnGoPref,
+    reloadPrefsAndMatches: getStorageSettings,
     __BOSCO__ : null
 };
 
@@ -2556,8 +2524,34 @@ function RGBColor(color_string) {
 
 });
 
+const thSleep = msec => new Promise(resolve => setTimeout(resolve, msec));
+async function waitForDefined(predicate, interval=50) {
+    console.log(`QQQ: waitForDefined predicate=${predicate()}`)
+    while (!predicate()) {
+        console.log(`QQQ: waiting ${interval} msec on ${predicate}`);
+        await thSleep(interval);
+    }
+}
+
+if (!window.tabhunter) {
+    window.tabhunter = {};
+}
+if (!window.tabhunter.modules) {
+    window.tabhunter.modules = {};
+}
+
+window.tabhunter.debug = true;
+
 var thMain = null;
-$(document).ready(function() {
+$(document).ready(async function() {
   thMain = thMainFunc();
-    thMain.init();
+    console.log(`QQQ...`);
+    await waitForDefined(() => window.tabhunter.modules.tabdata !== undefined, 1000);
+    console.log(`QQQ modules.tabdata:`);
+    console.table(window.tabhunter.modules.tabdata);
+    await waitForDefined(() => window.tabhunter.modules.tabdata.getTabs !== undefined, 1000);
+    window.tabhunter.modules.tabdata.subscribe(thMain.updateTabs);
+    console.log(`QQQ -thMain.init();`);
+    await thMain.init();
+    console.log(`QQQ +thMain.init();`);
 });

@@ -1,0 +1,210 @@
+// -*- Mode: js-mode; indent-tabs-mode: nil; js-indent-level: 4 -*-
+// model/tabdata.js -- See LICENSE.txt for copyright and license details.
+
+// Manage current windows and tabs in a datamanager object
+
+console.log(`QQQ: -loading tabdata.js...`);
+
+var thTabDataFunc = (function() {
+
+var windows;
+var tabItems;
+var activeTab;
+var listeners;
+var t1, t2;
+var pendingTimeout;
+var pendingWindowRebuild;
+var pendingTabsRebuild;
+var windowCounter; // shared with main module
+
+const GET_ALL_PROPERTIES = {populate: true, windowTypes: ['normal']};
+const TAB_INTERVAL = 50; // msec
+
+var utils; // module
+
+function init() {
+    t1 = (new Date()).valueOf();
+    windows = [];
+    tabItems = [];
+    listeners = [];
+    pendingTimeout = 0;
+    pendingWindowRebuild = pendingTabsRebuild = false;
+    const events = [
+        "onActivated",
+        "onAttached",
+        "onCreated",
+        "onDetached",
+        "onMoved",
+        "onRemoved",
+        "onReplaced",
+        "onUpdated"];
+    console.log(`QQ:Q browser.tabs ...`);
+//    console.table(browser.tabs);
+    events.forEach(event => {
+        browser.tabs[event].addListener(() => handleUpdateTabs(event));
+    });
+    browser.windows.onCreated.addListener(() => handleUpdateWindows("onCreated"));
+    browser.windows.onRemoved.addListener(() => handleUpdateWindows("onRemoved"));
+}
+
+async function processPendingTasks() {
+    pendingTimeout = 0;
+    let notify = false;
+    if (pendingWindowRebuild) {
+        pendingWindowRebuild = false;
+        notify = true;
+        await updateWindows();
+    }
+    if (pendingTabsRebuild) {
+        pendingTabsRebuild = false;
+        notify = true;
+        await updateTabs();
+    }
+    if (notify) {
+        listeners.forEach(listener => {
+            listener.notify("updated tabs");
+        })
+    }
+}
+
+//TODO: Use a setTimeout to schedule updates and then notifications so no one gets bombarded when a window with a lot of tabs is deleted, and then rebuilt with history.   Wait 20 msec for now.
+// Add times so we can see how much time we probably need.
+// Probably want to wait 2 x the avg interval so we end up waiting (n + 1) intervals for n events
+// Which happens first? create window with tab: window,then tab
+// And on clearing a window: tab or window-delete event?
+
+function handleUpdateTabs(evt) {
+    if (window.tabhunter.debug) {
+        console.log("tabhunter: updating tabs on event ${evt}");
+    }
+    clearTimeout(pendingTimeout);
+    pendingTabsRebuild = true;
+    pendingTimeout = setTimeout(processPendingTasks, TAB_INTERVAL);
+}
+
+function handleUpdateWindows() {
+    if (window.tabhunter.debug) {
+        console.log("tabhunter: updating windows on event ${evt}");
+    }
+    clearTimeout(pendingTimeout);
+    pendingWindowRebuild = true;
+    pendingTimeout = setTimeout(processPendingTasks, TAB_INTERVAL);
+}
+
+// Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl, tab#audible]
+function makeTabItem(id, tab) {
+    windowCounter.intern(id);
+    let searchableUrl = tab.url;
+    if (tab.url) {
+        try {
+            let urlObject = new URL(tab.url);
+            if (urlObject.hostname.includes('xn--')) {
+                searchableUrl = tab.url.replace(urlObject.hostname, punycode.toUnicode(urlObject.hostname));
+            }
+        } catch (e) {
+            // ignore, probably not a punycode url or invalid url
+        }
+    }
+    return {
+      title: tab.title,
+      url: tab.url,
+      searchableUrl: searchableUrl,
+      windowID: id,
+      tabID: tab.id,
+      groupID: tab.groupId,
+      isGroupItem: false,
+      tabIndex: tab.index,
+      favIconUrl: tab.favIconUrl,
+      lastAccessed: tab.lastAccessed,
+      discarded: tab.discarded,
+      audible: tab.audible
+    };
+}
+
+function endTime(cmd) {
+    if (window.tabhunter.debug) {
+        t2 = (new Date()).valueOf();
+        console.log("tabhunter: Elapsed time to " + cmd + ": " + ((t2 - t1)/1000) + " msec");
+        t1 = (new Date()).valueOf();
+    }
+}
+
+async function updateWindows() {
+    try {
+        windows = await browser.windows.getAll(GET_ALL_PROPERTIES);
+    } catch(ex) {
+        endTime("error getting windows");
+        console.log(`tabhunter: errGetAllWindows: ex: ${ex}`);
+    }
+}
+
+async function updateTabs() {
+    await getWindows();
+    tabItems.slice(0);
+    if (window.tabhunter.debug) {
+        endTime("tabhunter: getting tabs for " + (windows.length) + " windows");
+    }
+    activeTab = null;
+    for (var windowInfo of windows) {
+        var id = windowInfo.id;
+        var tabs = windowInfo.tabs;
+        for (var tab of tabs) {
+            if (tab.active && windowInfo.focused) {
+                activeTab = tab.id;
+            }
+            // Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl
+            tabItems.push(makeTabItem(id, tab));
+        }
+    }
+    if (window.tabhunter.debug) {
+        endTime("got ${tabItems.length} tabs");
+    }
+}
+
+async function getWindows() {
+    if (windows.length == 0) {
+        await updateWindows();
+    }
+    return windows;
+}
+
+async function getTabs() {
+    if (tabItems.length == 0) {
+        await updateTabs();
+    }
+    return tabItems;
+}
+
+function subscribe(listener) {
+    listeners.push(listener)
+}
+
+function setWindowCounter(_wc) {
+    windowCounter = _wc;
+}
+
+    return {
+        init,
+        subscribe,
+        activeTab: () => activeTab,
+        // getWindows: function() { return windows },
+        getWindows,
+        getTabs,
+        setWindowCounter,
+        __END__: null
+    }
+    
+});
+
+var thTabData = null;
+$(document).ready(async function() {
+    thTabData = thTabDataFunc();
+    thTabData.init();
+    await waitForDefined(() => window.tabhunter.modules !== undefined, 50);
+    window.tabhunter.modules.tabdata = thTabData;
+//    console.log(`QQQ: window.tabhunter.modules.tabdata=`);
+//    console.table(thTabData);
+});
+
+
+console.log(`QQQ: +loading tabdata.js...`);
