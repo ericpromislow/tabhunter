@@ -20,7 +20,10 @@ var toggleGroupViewButton;
 var currentGroupColorName;
 var currentGroupColorRGB;
 
+var listeners;
+
 function init() {
+    listeners = [];
     groupNameTextField = document.getElementById("newGroupName");
     groupColorDiv = document.getElementById("newGroupColor");
     groupColorLabel = document.getElementById("newGroupColorLabel");
@@ -110,6 +113,13 @@ function doCloseGroupTabs(event) {
 
 function doToggleGroupView(event) {
     console.log(`XXX: Implement doToggleGroupView, checked=${event.target.checked}`);
+    doNotifyListeners();
+}
+
+function doNotifyListeners() {
+    listeners.forEach(listener => {
+        listener("group state changed");
+    })
 }
 
 function toggleDropdown(show) {
@@ -153,6 +163,10 @@ function showingGroups() {
     return toggleGroupViewButton.checked;
 }
 
+function subscribe(listener) {
+    listeners.push(listener)
+}
+
 function updateButtons(showingGroups) {
     if (showingGroups) {
     } else {
@@ -164,6 +178,7 @@ function updateButtons(showingGroups) {
 	init: function () {
 	    return init();
 	},
+        subscribe,
 	showingGroups,
 	updateButtons,
 	

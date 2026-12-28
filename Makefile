@@ -1,5 +1,5 @@
 TARGET=firefox
-VERSION=4.1.0.7
+VERSION=4.1.0.8
 
 TDIR=build/${TARGET}
 TBDIR=$(TDIR)/build
@@ -27,6 +27,7 @@ SOURCES=$(TDIR) $(TBDIR) $(TDIR)/_locales $(TDIR)/_locales/en		\
 		$(TDIR)/popup/tabhunter.html				\
 		$(TDIR)/popup/tabhunter.js				\
 		$(TDIR)/popup/model/tabdata.js				\
+		$(TDIR)/popup/model/groupdata.js				\
 		$(TDIR)/popup/groups.js					\
 		$(TDIR)/popup/colorpicker.css				\
 		$(TDIR)/popup/tabpanels.css
@@ -142,6 +143,9 @@ $(TDIR)/popup/prefs.html: popup/prefs.html.erb popup/_prefs.html.erb Makefile
 $(TDIR)/popup/model : popup/model
 
 $(TDIR)/popup/model/tabdata.js : popup/model/tabdata.js
+	cp $< $@
+
+$(TDIR)/popup/model/groupdata.js : popup/model/groupdata.js
 	cp $< $@
 
 tarSource: tabhunter.tgz

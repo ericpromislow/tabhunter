@@ -183,9 +183,37 @@ async function onTabdataChange() {
     console.log(`QQQ: << main:onTabdataChange`);
 }
 
+async function getGroupsWrapper() {
+    try {
+        g_groupList = await window.tabhunter.modules.groupdata.getTabGroups(true);
+        console.log(`QQQ: now have ${g_groupList.length} tabGroups`);
+        console.log(`QQQ: << main:onGroupDataChange`);
+    } catch(ex) {
+        const msg = `Failed to get tabgroups: ${ex}`
+        console.log(`tabhunter: ${msg}`);
+        setStatusBarMessage(msg);
+        return;
+    }
+}
+
+async function onGroupDataChange() {
+    console.log(`QQQ: >> main:onGroupDataChange`);
+    await getGroupsWrapper();
+}
+
+async function onGroupStateChanged() {
+    console.log(`QQQ: >> main:onGroupDataChange`);
+    onPatternChanged();
+}
+
 function doSubscriptions() {
     console.log(`QQQ: >> main:doSubscriptions - subscribing to ${onTabdataChange}`);
     window.tabhunter.modules.tabdata.subscribe(onTabdataChange);
+    window.tabhunter.modules.groupdata.subscribe(onGroupDataChange);
+    if (thColorpicker) {
+        thColorpicker.subscribe(onGroupStateChanged);
+    }
+    
 }
 
 async function getPref(prefName) {
@@ -703,29 +731,12 @@ function allowAll() {
     return true;
 }
 
-function apiTabGroupsToTHTabGroups(tabGroups) {
-    let tgs = []
-    tabGroups.forEach(tg => {
-    tgs.push(
-        {
-        tgId: tg.id,
-        title: tg.title,
-        searchableUrl: '', // for matching
-        windowID: tg.windowId,
-        color: tg.color,
-        isCollapsed: tg.collapsed
-        });
-    })
-    return tgs;
-}
-
 async function onPatternChangedForGroups() {
     const pattern = mainPattern.value;
     //TODO: Watch the groups and rebuilt g_groupList when it changes
     if (g_groupList.length == 0) {
         try {
-            const tabGroups = await browser.tabGroups.query({});
-            g_groupList = apiTabGroupsToTHTabGroups(tabGroups);
+            g_groupList = await browser.tabGroups.query({});
         } catch(ex) {
             const msg = `Failed to get tabgroups: ${ex}`
             console.log(`tabhunter: ${msg}`);
@@ -761,13 +772,18 @@ async function onPatternChangedForGroups() {
         const idx = matchedGroups[i];
         const item = g_groupList[idx];
         let el = document.createElement("li");
+        let textContent = '';
         let title = item.title;
         if (!title) {
             title = "<untitled group>"
         }
-        el.textContent = `[${windowCounter.index(item.windowID)}] ${title}`;
+        if (item.isCollapsed) {
+            textContent = "▼ ";
+        }
+        textContent += `[${windowCounter.index(item.windowID)}] ${title}`;
+        el.textContent = textContent;
         if (item.color) {
-            el.setAttribute("style", "background-color: ${item.color}");
+            el.classList.add(`groupColor${item.color}`);
         }
         tablist.appendChild(el);
     }
@@ -2568,7 +2584,8 @@ $(document).ready(async function() {
     await waitForDefined(() => window.tabhunter.modules.tabdata !== undefined, 1000);
     console.log(`QQQ modules.tabdata:`);
     console.table(window.tabhunter.modules.tabdata);
-    await waitForDefined(() => window.tabhunter.modules.tabdata.getTabs !== undefined, 1000);
+    // await waitForDefined(() => window.tabhunter.modules.tabdata.getTabs !== undefined, 1000);
+    await waitForDefined(() => window.tabhunter.modules.groupdata !== undefined, 1000);
     console.log(`QQQ -thMain.init();`);
     await thMain.init2();
     console.log(`QQQ +thMain.init();`);

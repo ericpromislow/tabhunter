@@ -329,6 +329,35 @@ ul#list li.selectedFade {
     animation-iteration-count: 1;
 }
 
+ul#list li.groupColorblue {
+    background-color: lightblue;
+}
+
+ul#list li.groupColorcyan {
+    background-color: lightcyan;
+}
+ul#list li.groupColorgrey {
+    background-color: lightgrey;
+}
+ul#list li.groupColorgreen {
+    background-color: lightgreen;
+}
+ul#list li.groupColororange {
+    background-color: #e8ac71;
+}
+ul#list li.groupColorpink {
+    background-color: lightpink;
+}
+ul#list li.groupColorpurple {
+    background-color: #dc83ea;
+}
+ul#list li.groupColorred {
+    background-color: #e59595;
+}
+ul#list li.groupColoryellow {
+    background-color: yellow;
+}
+
 @keyframes selectedFade {
     from {
 	background-color: var(--color-list-selected-fade-from);
