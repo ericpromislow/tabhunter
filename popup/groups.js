@@ -112,7 +112,7 @@ function doCloseGroupTabs(event) {
 }
 
 function doToggleGroupView(event) {
-    console.log(`XXX: Implement doToggleGroupView, checked=${event.target.checked}`);
+    browser.storage.local.set({"showGroups": event.target.checked});
     doNotifyListeners();
 }
 
@@ -159,7 +159,13 @@ function setColor(_event, color) {
     colorDropdownButton.focus();
 }
 
+function setShowGroups(status) {
+    toggleGroupViewButton.checked = status;
+    console.log(`QQQ: setShowGroups: toggleGroupViewButton.checked should be ${String(status)}`);
+}
+
 function showingGroups() {
+    console.log(`QQQ: showingGroups => ${toggleGroupViewButton.checked}`);
     return toggleGroupViewButton.checked;
 }
 
@@ -167,11 +173,11 @@ function subscribe(listener) {
     listeners.push(listener)
 }
 
-function updateButtons(showingGroups) {
-    if (showingGroups) {
+function updateButtons(showingTheGroups) {
+    if (showingTheGroups) {
     } else {
     }
-    console.log(`QQQ: groups:updateButtons(showingGroups:${showingGroups})`);
+    console.log(`QQQ: groups:updateButtons(showingGroups:${showingTheGroups})`);
 }
 
     return {
@@ -179,6 +185,7 @@ function updateButtons(showingGroups) {
 	    return init();
 	},
         subscribe,
+        setShowGroups,
 	showingGroups,
 	updateButtons,
 	

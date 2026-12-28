@@ -294,6 +294,8 @@ async function getStorageSettings() {
         if (closeOnGo !== true && closeOnGo !== false) {
             closeOnGo = true;
         }
+        const setting = await browser.storage.local.get("showGroups");
+        thColorpicker.setShowGroups(setting.showGroups);
     } catch(ex) {
         console.log(`tabhunter: error getting storage: ${ex}`);
     }
@@ -2130,7 +2132,7 @@ function initTabs() {
         } else {
             tabPanel.setAttribute("hidden", "");
         }
-        tabButton.addEventListener("click", function (e) {
+        tabButton.addEventListener("click", async function (e) {
             const clickedTab = e.target;
 
             // If null, aka we didn't actually click on the tab link then just return and do nothing
@@ -2142,7 +2144,7 @@ function initTabs() {
     });
 }
 
-function setActiveTab(clickedTab) {
+async function setActiveTab(clickedTab) {
     setTimeout(clearStatusBarMessage, 0);
     if (selectedTab == null) {
         // This should never happen
@@ -2183,6 +2185,7 @@ function setActiveTab(clickedTab) {
     } else if (selectedTab.id == PANEL_TAB_GROUPS) {
         showGroupsArea();
     }
+    await onPatternChanged(null, false);
     selectedPanel.removeAttribute("hidden");
 }
 

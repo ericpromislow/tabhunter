@@ -19,7 +19,7 @@ var pendingTabsRebuild;
 var windowCounter; // shared with main module
 
 const GET_ALL_PROPERTIES = {populate: true, windowTypes: ['normal']};
-const TAB_INTERVAL = 5; // msec
+    const TAB_INTERVAL = 5; // msec
 
 var utils; // module
 
@@ -37,13 +37,14 @@ function init() {
         "onDetached",
         "onMoved",
         "onRemoved",
-        "onReplaced",
-        "onUpdated"];
+        "onReplaced"
+    ];
     console.log(`QQ:Q browser.tabs ...`);
 //    console.table(browser.tabs);
-    events.forEach(event => {
-        browser.tabs[event].addListener(() => handleUpdateTabs(event));
+    events.forEach(eventName => {
+        browser.tabs[eventName].addListener((event) => handleUpdateTabs(eventName, event));
     });
+    browser.tabs.onUpdated.addListener(handleOnUpdatedTab);
     browser.windows.onCreated.addListener(() => handleUpdateWindows("onCreated"));
     browser.windows.onRemoved.addListener(() => handleUpdateWindows("onRemoved"));
 }
@@ -81,9 +82,9 @@ async function processPendingTasks() {
 // Which happens first? create window with tab: window,then tab
 // And on clearing a window: tab or window-delete event?
 
-function handleUpdateTabs(evt) {
+function handleUpdateTabs(eventName, event) {
     if (window.tabhunter.debug) {
-        console.log(`tabhunter: updating tabs on event ${evt}`);
+        console.log(`tabhunter: updating tabs on event ${eventName}`);
     }
     if (t1 !== 0) {
         t2 = (new Date()).valueOf();
@@ -94,6 +95,21 @@ function handleUpdateTabs(evt) {
     pendingTabsRebuild = true;
     pendingTimeout = setTimeout(processPendingTasks, TAB_INTERVAL);
     console.log(`tabhunter: done pendingTimeout for tabs: ${pendingTimeout}`);
+}
+
+function handleOnUpdatedTab(tabId, changeInfo, tab) {
+    console.log(`QQQ: >> handleOnUpdatedTab on... ${tabId}, changeInfo:`);
+    console.table(changeInfo);
+    console.log(`, tab:`);
+    console.table(tab);
+    if (t1 !== 0) {
+        t2 = (new Date()).valueOf();
+        console.log("tabhunter: Time since last event: " + ((t2 - t1)/1000) + " msec");
+        t1 = (new Date()).valueOf();
+    }
+    clearTimeout(pendingTimeout);
+    pendingTabsRebuild = true;
+    pendingTimeout = setTimeout(processPendingTasks, TAB_INTERVAL * 1000);
 }
 
 function handleUpdateWindows(evt) {
