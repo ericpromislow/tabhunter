@@ -25,6 +25,25 @@
   --color-accent: #3157c8;
   --color-accent-soft: #e8edff;
   --color-focus: #3157c8;
+  --color-groups-bg-blue: lightblue;
+  --color-groups-bg-cyan: lightcyan;
+  --color-groups-bg-grey: lightgrey;
+  --color-groups-bg-green: lightgreen;
+  --color-groups-bg-orange: #e8ac71;
+  --color-groups-bg-pink: lightpink;
+  --color-groups-bg-purple: #dc83ea;
+  --color-groups-bg-red: #e59595;
+  --color-groups-bg-yellow: yellow;
+  --color-groups-text-blue: var(--color-text);
+  --color-groups-text-cyan: var(--color-text);
+  --color-groups-text-grey: var(--color-text);
+  --color-groups-text-green: var(--color-text);
+  --color-groups-text-orange: var(--color-text);
+  --color-groups-text-pink: var(--color-text);
+  --color-groups-text-purple: var(--color-text);
+  --color-groups-text-red: var(--color-text);
+  --color-groups-text-yellow: var(--color-text);
+
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,6 +66,24 @@
     --color-accent: #a9baff;
     --color-accent-soft: #34394d;
     --color-focus: #a9baff;
+  --color-groups-bg-blue: var(--color-page);
+  --color-groups-bg-cyan: var(--color-page);
+  --color-groups-bg-grey: var(--color-page);
+  --color-groups-bg-green: var(--color-page);
+  --color-groups-bg-orange: var(--color-page);
+  --color-groups-bg-pink: var(--color-page);
+  --color-groups-bg-purple: var(--color-page);
+  --color-groups-bg-red: var(--color-page);
+  --color-groups-bg-yellow: var(--color-page);
+  --color-groups-text-blue: lightblue;
+  --color-groups-text-cyan: lightcyan;
+  --color-groups-text-grey: lightgrey;
+  --color-groups-text-green: lightgreen;
+  --color-groups-text-orange: #e8ac71;
+  --color-groups-text-pink: lightpink;
+  --color-groups-text-purple: #dc83ea;
+  --color-groups-text-red: #e59595;
+  --color-groups-text-yellow: yellow;
   }
 }
 
@@ -330,32 +367,41 @@ ul#list li.selectedFade {
 }
 
 ul#list li.groupColorblue {
-    background-color: lightblue;
+    background-color: var(--color-groups-bg-blue);
+    color: var(--color-groups-text-blue);
 }
 
 ul#list li.groupColorcyan {
-    background-color: lightcyan;
+    background-color: var(--color-groups-bg-cyan);
+    color: var(--color-groups-text-cyan);
 }
 ul#list li.groupColorgrey {
-    background-color: lightgrey;
+    background-color: var(--color-groups-bg-grey);
+    color: var(--color-groups-text-grey);
 }
 ul#list li.groupColorgreen {
-    background-color: lightgreen;
+    background-color: var(--color-groups-bg-green);
+    color: var(--color-groups-text-green);
 }
 ul#list li.groupColororange {
-    background-color: #e8ac71;
+    background-color: var(--color-groups-bg-orange);
+    color: var(--color-groups-text-orange);
 }
 ul#list li.groupColorpink {
-    background-color: lightpink;
+    background-color: var(--color-groups-bg-pink);
+    color: var(--color-groups-text-pink);
 }
 ul#list li.groupColorpurple {
-    background-color: #dc83ea;
+    background-color: var(--color-groups-bg-purple);
+    color: var(--color-groups-text-purple);
 }
 ul#list li.groupColorred {
-    background-color: #e59595;
+    background-color: var(--color-groups-bg-red);
+    color: var(--color-groups-text-red);
 }
 ul#list li.groupColoryellow {
-    background-color: yellow;
+    background-color: var(--color-groups-bg-yellow);
+    color: var(--color-groups-text-yellow);
 }
 
 @keyframes selectedFade {
