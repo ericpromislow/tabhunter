@@ -173,9 +173,18 @@ async function init() {
 <% if ENV['TARGET'] == 'firefox' %>
         await getCurrentTheme();
 <% end %>
-    // maybe no need to wait on this one
-    populateTabList();
-    console.log(`QQQ: +populateTabList`);
+    await populateTabList();
+    console.log(`QQQ: +populateTabList, -checkActiveTab`);
+    try {
+        const item = await browser.storage.local.get("activeTab");
+        if ("activeTab" in item) {
+            tabElement = document.getElementById(item.activeTab);
+            // Don't await last thing
+            setActiveTab(tabElement);
+        }
+    } catch(ex) {
+        console.log(`QQQ: problem trying to restore activeTab`);
+    }
 }
 
 async function onTabdataChange() {
@@ -2171,6 +2180,7 @@ async function setActiveTab(clickedTab) {
 
     selectedTab.setAttribute("aria-selected", true);
     selectedTab.classList.add("active");
+    browser.storage.local.set({"activeTab": clickedTab.id});
 
     if (selectedTab.id == "showMovePanel") {
         populateWindowPicker();
