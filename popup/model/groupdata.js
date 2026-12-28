@@ -13,7 +13,6 @@ var t1, t2;
 var pendingTimeout;
 var used
 
-const GET_ALL_PROPERTIES = {populate: true, windowTypes: ['normal']};
 const GROUP_INTERVAL = 5; // msec
 
 function init() {
@@ -117,7 +116,7 @@ function apiTabGroupsToTHTabGroups(tabGroups) {
 
 async function updateGroups(throwException) {
     try {
-        let items = await browser.windows.getAll(GET_ALL_PROPERTIES);
+        let items = await browser.tabGroups.query({});
         tabGroups = apiTabGroupsToTHTabGroups(items);
     } catch(ex) {
         if (throwException) {

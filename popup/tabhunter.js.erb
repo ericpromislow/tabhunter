@@ -68,6 +68,7 @@ var statusBarTimeout;
 var processedUserEvent;
 
 var createTabGroupButton;
+var tabsInGroup = {};
 
 function setListScrollbarHeight(list) {
     let scrollbar = document.createElement("div");
@@ -731,12 +732,20 @@ function allowAll() {
     return true;
 }
 
+function pluralize(array, name, pluralizer) {
+    if (!array) array = [];
+    if (array.length != 1) {
+        name += pluralizer;
+    }
+    return `${array.length} ${name}`;
+}
+
 async function onPatternChangedForGroups() {
     const pattern = mainPattern.value;
     //TODO: Watch the groups and rebuilt g_groupList when it changes
     if (g_groupList.length == 0) {
         try {
-            g_groupList = await browser.tabGroups.query({});
+            g_groupList = await thGroupData.getTabGroups(true);
         } catch(ex) {
             const msg = `Failed to get tabgroups: ${ex}`
             console.log(`tabhunter: ${msg}`);
@@ -780,7 +789,7 @@ async function onPatternChangedForGroups() {
         if (item.isCollapsed) {
             textContent = "▼ ";
         }
-        textContent += `[${windowCounter.index(item.windowID)}] ${title}`;
+        textContent += `[${windowCounter.index(item.windowID)}] ${title} (${pluralize(tabsInGroup[item.groupID], 'tab', 's')}`;
         el.textContent = textContent;
         if (item.color) {
             el.classList.add(`groupColor${item.color}`);
@@ -791,6 +800,7 @@ async function onPatternChangedForGroups() {
 
 
 function onPatternChanged(event, calledFromInit) {
+    try {
     clearStatusBarMessage();
     if (listBuilder) {
         listBuilder.stopWorking();
@@ -813,6 +823,16 @@ function onPatternChanged(event, calledFromInit) {
     if (calledFromInit && !processedUserEvent) {
         processedUserEvent = true;
         setTimeout(selectPattern, 200);
+    }
+    } catch(ex) {
+        var msg = "Error discarding tab: ";
+        if (typeof(err) == "string") {
+            msg += err;
+        } else {
+            msg += err.message;
+        }
+        setStatusBarMessage(msg)
+        console.log(`tabhunter: ${msg}`);
     }
 }
 
