@@ -103,7 +103,7 @@ function apiTabGroupsToTHTabGroups(tabGroups) {
     tabGroups.forEach(tg => {
     tgs.push(
         {
-        tgId: tg.id,
+        tabGroupID: tg.id,
         title: tg.title,
         searchableUrl: '', // for matching
         windowID: tg.windowId,

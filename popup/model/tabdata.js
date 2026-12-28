@@ -9,6 +9,7 @@ var thTabDataFunc = (function() {
 
 var windows;
 var tabItems;
+var tabsInGroup;
 var activeTab;
 var listeners;
 var t1, t2;
@@ -160,6 +161,7 @@ async function updateWindows() {
 async function updateTabs() {
     await getWindows();
     tabItems.splice(0);
+    tabsInGroup = {};
     if (window.tabhunter.debug) {
         endTime("tabhunter: getting tabs for " + (windows.length) + " windows");
     }
@@ -173,6 +175,8 @@ async function updateTabs() {
             }
             // Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl
             tabItems.push(makeTabItem(id, tab));
+            tabsInGroup[tab.groupId] ||= [];
+            tabsInGroup[tab.groupId].push(tab.id);
         }
     }
     if (window.tabhunter.debug) {
@@ -191,7 +195,7 @@ async function getTabs() {
     if (tabItems.length == 0) {
         await updateTabs();
     }
-    return tabItems;
+    return [tabItems, tabsInGroup];
 }
 
 function subscribe(listener) {

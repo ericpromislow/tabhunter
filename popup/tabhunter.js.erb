@@ -486,7 +486,7 @@ async function populateTabList() {
 
     g_windowInfoArray = await window.tabhunter.modules.tabdata.getWindows();
     console.log(`QQQ: g_windowInfoArray: ${g_windowInfoArray.length} items`);
-    items = await window.tabhunter.modules.tabdata.getTabs();
+    [items, tabsInGroup] = await window.tabhunter.modules.tabdata.getTabs();
     console.log(`QQQ: tabs: ${items.length} items`);
     t1 = (new Date()).valueOf();
     items.sort(sortByWithReverseCheck);
@@ -789,7 +789,7 @@ async function onPatternChangedForGroups() {
         if (item.isCollapsed) {
             textContent = "▼ ";
         }
-        textContent += `[${windowCounter.index(item.windowID)}] ${title} (${pluralize(tabsInGroup[item.groupID], 'tab', 's')}`;
+        textContent += `[${windowCounter.index(item.windowID)}] ${title} (${pluralize(tabsInGroup[item.tabGroupID], 'tab', 's')})`;
         el.textContent = textContent;
         if (item.color) {
             el.classList.add(`groupColor${item.color}`);
