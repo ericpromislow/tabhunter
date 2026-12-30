@@ -7,6 +7,7 @@ console.log(`QQQ: readsing groups.js`);
 
 var thColorpickerFunc = (function() {
 
+var matchedGroups;
 var groupNameTextField;
 var groupColorDiv
 var groupColorLabel;
@@ -22,8 +23,18 @@ var currentGroupColorRGB;
 
 var listeners;
 
-function init() {
+// List position for this groups
+//var items;
+var lastClickedIndex, selectedIndex;
+var tablist;
+//var tabsInGroup;
+
+async function init() {
     listeners = [];
+    selectedIndex = 0;
+    lastClickedIndex = -1;
+    tablist = [];
+
     groupNameTextField = document.getElementById("newGroupName");
     groupColorDiv = document.getElementById("newGroupColor");
     groupColorLabel = document.getElementById("newGroupColorLabel");
@@ -94,9 +105,15 @@ function init() {
 	    colorDropdownButton.focus();
 	}
     });
-
+    const setting = await browser.storage.local.get("showGroups");
+    if ("showGroups" in setting) {
+        setShowGroups(setting.showGroups);
+    } else {
+        // default is true for this setting
+        setShowGroups(true);
+    }
 }
-
+    
 function doCreateTabGroup(evt) {
     let selectedItems = getSelectedItemsJQ();
     let tabIDs = selectedItems.map(elt => elt.id);
@@ -113,6 +130,7 @@ function doCloseGroupTabs(event) {
 
 function doToggleGroupView(event) {
     browser.storage.local.set({"showGroups": event.target.checked});
+    updateButtons(event.target.checked);
     doNotifyListeners();
 }
 
@@ -122,16 +140,53 @@ function doNotifyListeners() {
     })
 }
 
-function toggleDropdown(show) {
-  const menuIsOpen = show ?? colorDropdownMenu.hidden;
+async function rebuildGroupList(list, groupList, windowCounter, fn, winFnParts) {
+    let items, tabsInGroup;
 
-  colorDropdownMenu.hidden = !menuIsOpen;
-  colorDropdownButton.setAttribute("aria-expanded", String(menuIsOpen));
-
-  if (menuIsOpen) {
-    const selected = colorDropdownMenu.querySelector(".selected");
-    (selected || colorDropdownMenu.querySelector("button"))?.focus();
-  }
+    tablist = list;
+    [items, tabsInGroup] = await thTabData.getTabs();
+    //TODO: sort by other criteria
+    groupList.sort((a, b) => a.title.localeCompare(b.title))
+    matchedGroups = [];
+    for (var i = 0; i < groupList.length; i++) {
+        let item = groupList[i];
+        if (!winFnParts.every((f) => f(item))) {
+            continue;
+        }
+        if (fn(item)) {
+            matchedGroups.push(i);
+        }
+    }
+    while (tablist.firstChild) {
+        tablist.removeChild(tablist.firstChild);
+    }
+    const lim = matchedGroups.length;
+    for (var i = 0; i < lim; i++) {
+        const idx = matchedGroups[i];
+        const item = groupList[idx];
+        let el = document.createElement("li");
+        let textContent = '';
+        let title = item.title;
+        if (!title) {
+            title = "<untitled group>"
+        }
+        if (item.isCollapsed) {
+            textContent = "▼ ";
+        }
+        textContent += `[${windowCounter.index(item.windowId)}] ${title} (${pluralizeArray(tabsInGroup[item.tabGroupID], 'tab', 's')})`;
+        el.textContent = textContent;
+        if (item.color) {
+            el.classList.add(`groupColor${item.color}`);
+        }
+        el.visibleIndex = i;
+        el.actualIndex = idx;
+        el.tabGroupID = item.tabGroupID;
+        el.windowId = item.windowId;
+        el.firstTabId = tabsInGroup[el.tabGroupID][0];
+        tablist.appendChild(el);
+    }
+    $("ul li").on("click", onGroupListItemClick);
+    $("ul li").on("dblclick", onGroupListItemDoubleClick);
 }
 
 function setColor(_event, color) {
@@ -162,6 +217,7 @@ function setColor(_event, color) {
 function setShowGroups(status) {
     toggleGroupViewButton.checked = status;
     console.log(`QQQ: setShowGroups: toggleGroupViewButton.checked should be ${String(status)}`);
+    updateButtons(status);
 }
 
 function showingGroups() {
@@ -173,31 +229,188 @@ function subscribe(listener) {
     listeners.push(listener)
 }
 
-function updateButtons(showingTheGroups) {
-    if (showingTheGroups) {
-    } else {
-    }
-    console.log(`QQQ: groups:updateButtons(showingGroups:${showingTheGroups})`);
+function toggleDropdown(show) {
+  const menuIsOpen = show ?? colorDropdownMenu.hidden;
+
+  colorDropdownMenu.hidden = !menuIsOpen;
+  colorDropdownButton.setAttribute("aria-expanded", String(menuIsOpen));
+
+  if (menuIsOpen) {
+    const selected = colorDropdownMenu.querySelector(".selected");
+    (selected || colorDropdownMenu.querySelector("button"))?.focus();
+  }
 }
 
-    return {
-	init: function () {
-	    return init();
-	},
-        subscribe,
-        setShowGroups,
-	showingGroups,
-	updateButtons,
+function updateButtons(showingTheGroups) {
+    console.log(`QQQ: groups:updateButtons(showingGroups:${showingTheGroups})`);
+    const selectedItems = getSelectedItemsJQ();
+    let modifyGroupsStatus = false;
+    let createGroupsStatus = false;
+    if (selectedItems.length > 0) {
+        if (showingTheGroups) {
+            modifyGroupsStatus = true;
+        } else {
+            createGroupsStatus = true;
+        }
+    }
+    ungroupTabsButton.disabled = !modifyGroupsStatus;
+    closeGroupTabsButton.disabled = !modifyGroupsStatus;
+    createTabGroupButton.disabled = !createGroupsStatus;
+}
+
+// Duplicated functions etc.
+
+const SHIFT_KEY = 1;
+const CTRL_KEY = 2;
+const ALT_KEY = 4;
+
+async function finishVisitingSelectedURL(windowId, tabId) {
+    try {
+        var updateProperties = {active: true} ; // firefox doesn't do:, selected: true}
+        await browser.tabs.update(tabId, updateProperties);
+    } catch(ex) {
+        console.log(`tabhunter: Error showing tab id ${tabId}: ${ex}`);
+        return;
+    }
+    let windowInfo;
+    try {
+        windowInfo = await browser.windows.getCurrent();
+    } catch(ex) {
+        console.log(`tabhunter: error getting current window (??): ${ex}`);
+        return;
+    }
+    if (windowInfo.id != windowId) {
+        const updateInfo = { focused: true, drawAttention: true };
+        if (windowInfo.state == "minimized") {
+            updateInfo.state = "normal";
+        }
+        try {
+            await browser.windows.update(windowId, updateInfo)
+        } catch(ex) {
+            console.log(`tabhunter: Error normalizing minimized window: ${ex}`);
+            return;
+        }
+    } else {
+        if (closeOnGo) {
+            close();
+        }
+    }
+}
+
+function getModifierMask(event) {
+    return (0 |
+            (event.shiftKey ? SHIFT_KEY : 0 ) |
+            (event.ctrlKey ? CTRL_KEY : 0 ) |
+            (event.altKey ? ALT_KEY : 0 ) |
+            (event.metaKey ?  CTRL_KEY: 0 ) |
+            (event.commandKey ? CTRL_KEY : 0 ));
+}
+
+function getSelectedItemsJQ() {
+    return $("ul#list li.selected").toArray();
+}
+
+function pluralize(amt, term) {
+    var suffix = (amt == 1) ? "" : "s";
+    return `${amt} ${term}${suffix}`;
+}
+
+function pluralizeArray(array, name, pluralizer) {
+    if (!array) array = [];
+    if (pluralizer == "s") {
+        return pluralize(array.length, name);
+    }
+    if (array.length != 1) {
+        name += pluralizer;
+    }
+    return `${array.length} ${name}`;
+}
+
+// Slight mod!
+function selectRange(list, lastClickedIndex, currentIndex) {
+    if (lastClickedIndex > currentIndex) {
+        [lastClickedIndex, currentIndex] = [currentIndex, lastClickedIndex];
+    }
+    for (var i = lastClickedIndex; i <= currentIndex; i++) {
+        tablist.childNodes[i].setAttribute("class", "selected");
+    }
+}
+
+
+
+// Local functions
+
+function onGroupListItemClick(event) {
+    console.log(`QQQ: >>onGroupListItemClick`);
+    var i = event.target.visibleIndex;
+    if (i === undefined) {
+        console.log(`QQQ: No visibleIndex for target ${event.target.nodeName}`);
+        return;
+    }
+    var mask = getModifierMask(event);
+
+    if (mask == SHIFT_KEY && lastClickedIndex > -1) {
+        selectRange(tablist, lastClickedIndex, i);
+    } else if (mask == CTRL_KEY) {
+        $(this).toggleClass('selected');
+    } else {
+        $("ul li").removeClass('selected');
+        $(this).addClass('selected');
+    }
+    selectedIndex = i;
+    lastClickedIndex = (mask & (SHIFT_KEY|CTRL_KEY)) == 0 ? i : -1;
+    // document.getElementById("url").value = items[matchedItems[i]].searchableUrl;
+    // updateButtons();
+    updateButtons(true);
+}
+
+async function onGroupListItemDoubleClick(event) {
+    let target = event.target;
+    if (target.nodeName == "LI") {
+        return await doVisitSelectedGroup(target);
+    }
+    if (selectedIndex < 0 || selectedIndex >= matchedGroups.length) {
+        return;
+    }
+    target = target.childNodes[selectedIndex];
+    if (target?.nodeName == "LI") {
+        return await doVisitSelectedGroup(target);
+    }
+    console.log(`QQQ: Can't figure out what to do with node ${target.nodeName} ${target.id}`);
+}
+
+
+async function doVisitSelectedGroup(target) {
+    let windowId = target.windowId;
+    let tabId = target.firstTabId;
+    if (!tabId) {
+        console.log(`QQQ: double-click group: no firstTabId for target ${target}`);
+        return;
+    }
+    finishVisitingSelectedURL(windowId, tabId);
+    event.preventDefault();
+}
+
+
+return {
+    init: function () {
+	return init();
+    },
+    rebuildGroupList,
+    setShowGroups,
+    showingGroups,
+    subscribe,
+    updateButtons,
 	
     __BOSCO__ : null
 };
 });
 
 var thColorpicker = null;
-$(document).ready(function() {
+$(document).ready(async function() {
     console.log(`QQQ: - thColorpickerFunc`);
-  thColorpicker = thColorpickerFunc();
-    thColorpicker.init();
+    thColorpicker = thColorpickerFunc();
+    await thColorpicker.init();
     console.log(`QQQ: + thColorpickerFunc`);
 });
 

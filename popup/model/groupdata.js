@@ -68,28 +68,6 @@ function handleUpdateGroups(evt) {
     console.log(`tabhunter: done pendingTimeout for tabs: ${pendingTimeout}`);
 }
 
-// Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl, tab#audible]
-function makeGroupItem(id, tabGroup) {
-    let searchableUrl = tabGroup.url;
-    if (tabGroup.url) {
-        try {
-            let urlObject = new URL(tabGroup.url);
-            if (urlObject.hostname.includes('xn--')) {
-                searchableUrl = tabGroup.url.replace(urlObject.hostname, punycode.toUnicode(urlObject.hostname));
-            }
-        } catch (e) {
-            // ignore, probably not a punycode url or invalid url
-        }
-    }
-    return {
-        title: tabGroup.title,
-        windowID: tabGroup.windowId,
-        groupID: tabGroup.id,
-        color: tabGroup.color,
-        isCollapsed: tabGroup.collapsed
-    };
-}
-
 function endTime(cmd) {
     if (window.tabhunter.debug) {
         t2 = (new Date()).valueOf();

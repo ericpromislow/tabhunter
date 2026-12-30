@@ -1,5 +1,5 @@
 TARGET=firefox
-VERSION=4.1.0.8
+VERSION=4.1.0.9
 
 TDIR=build/${TARGET}
 TBDIR=$(TDIR)/build

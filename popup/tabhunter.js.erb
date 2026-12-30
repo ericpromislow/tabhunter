@@ -778,41 +778,7 @@ async function onPatternChangedForGroups() {
         setStatusBarMessage(msg);
         winFnParts.splice(1);
     }
-    //TODO: sort by other criteria
-    g_groupList.sort((a, b) => a.title.localeCompare(b.title))
-    let matchedGroups = [];
-    for (var i = 0; i < g_groupList.length; i++) {
-        let item = g_groupList[i];
-        if (!winFnParts.every((f) => f(item))) {
-            continue;
-        }
-        if (fn(item)) {
-            matchedGroups.push(i);
-        }
-    }
-    while (tablist.firstChild) {
-        tablist.removeChild(tablist.firstChild);
-    }
-    const lim = matchedGroups.length;
-    for (var i = 0; i < lim; i++) {
-        const idx = matchedGroups[i];
-        const item = g_groupList[idx];
-        let el = document.createElement("li");
-        let textContent = '';
-        let title = item.title;
-        if (!title) {
-            title = "<untitled group>"
-        }
-        if (item.isCollapsed) {
-            textContent = "▼ ";
-        }
-        textContent += `[${windowCounter.index(item.windowID)}] ${title} (${pluralize(tabsInGroup[item.tabGroupID], 'tab', 's')})`;
-        el.textContent = textContent;
-        if (item.color) {
-            el.classList.add(`groupColor${item.color}`);
-        }
-        tablist.appendChild(el);
-    }
+    await thColorpicker.rebuildGroupList(list, g_groupList, windowCounter, fn, winFnParts);
 }
 
 
