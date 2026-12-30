@@ -128,8 +128,8 @@ function handleUpdateWindows(evt) {
 }
 
 // Tabs: save [title, url, window#id, tab#id, tab#index, tab#favIconUrl, tab#audible]
-function makeTabItem(id, tab) {
-    windowCounter.intern(id);
+function makeTabItem(windowId, tab) {
+    windowCounter.intern(windowId);
     let searchableUrl = tab.url;
     if (tab.url) {
         try {
@@ -141,13 +141,16 @@ function makeTabItem(id, tab) {
             // ignore, probably not a punycode url or invalid url
         }
     }
+    if (!tab.lastAccessed) {
+        console.log(`QQQ: No tab.lastAccessed set for: ${tab.title} ${tab.url}`);
+    }
     return {
       title: tab.title,
       url: tab.url,
       searchableUrl: searchableUrl,
-      windowID: id,
-      tabID: tab.id,
-      groupID: tab.groupId,
+      windowId: windowId,
+      tabId: tab.id,
+      groupId: tab.groupId,
       isGroupItem: false,
       tabIndex: tab.index,
       favIconUrl: tab.favIconUrl,

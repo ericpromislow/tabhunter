@@ -106,7 +106,7 @@ function apiTabGroupsToTHTabGroups(tabGroups) {
         tabGroupID: tg.id,
         title: tg.title,
         searchableUrl: '', // for matching
-        windowID: tg.windowId,
+        windowId: tg.windowId,
         color: tg.color,
         isCollapsed: tg.collapsed
         });

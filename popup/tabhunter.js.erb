@@ -58,7 +58,7 @@ var listBuilder = null;
 var tabsWithText; // Keep track of which tabs have scripts in them
 var originalMatchedItems; // Restore the matched tabs if search went bad
 var sessionMatchedItems; // Keep sorting on these in a session
-var tabIDsForSearching; // Array of [tabID, item index]
+var tabIDsForSearching; // Array of [tabId, item index]
 
 var searchTextProgressBar, searchTextPauseButton, searchTextCancelButton;
 var searchTextPauseNow, searchTextCancelNow, currentSearcher;
@@ -157,7 +157,7 @@ async function init() {
     $("button").mouseup(doMouseUp);
 
     // Search stuff
-    tabsWithText = new Set(); // set tabID when it's ready
+    tabsWithText = new Set(); // set tabId when it's ready
     let observerOptions = {
       attributes: true
     };
@@ -264,6 +264,8 @@ async function getHideDiscardTabsSetting() {
 
 async function getStorageSettings() {
     try {
+        const [status, val] = await getPref('searchTextField');
+        console.log(`RRR: status:${status}, val:${val}`);
         const storage = await browser.storage.local.get();
         if ('searchTextField' in storage) {
             searchTextField.value = storage['searchTextField'];
@@ -303,8 +305,6 @@ async function getStorageSettings() {
         if (closeOnGo !== true && closeOnGo !== false) {
             closeOnGo = true;
         }
-        const setting = await browser.storage.local.get("showGroups");
-        thColorpicker.setShowGroups(setting.showGroups);
     } catch(ex) {
         console.log(`tabhunter: error getting storage: ${ex}`);
     }
@@ -379,16 +379,16 @@ function WindowIndexThing() {
     this.indicesByID = {};
 }
 WindowIndexThing.prototype = {
-    intern: function(windowID) {
-        if (windowID in this.indicesByID) {
-            return this.indicesByID[windowID];
+    intern: function(windowId) {
+        if (windowId in this.indicesByID) {
+            return this.indicesByID[windowId];
         }
         this.currentIndex += 1;
-        this.indicesByID[windowID] = this.currentIndex;
+        this.indicesByID[windowId] = this.currentIndex;
         return this.currentIndex;
     },
-    index: function(windowID) {
-        return this.indicesByID[windowID];
+    index: function(windowId) {
+        return this.indicesByID[windowId];
     },
     __EOT__: null
 }
@@ -430,8 +430,8 @@ function compareByNeglect(tab1, tab2) {
 }
 
 function compareByWindowTab(tab1, tab2) {
-    let windowID1 = tab1.windowID;
-    let windowID2 = tab2.windowID;
+    let windowID1 = tab1.windowId;
+    let windowID2 = tab2.windowId;
     if (windowID1 < windowID2) return -1;
     if (windowID1 > windowID2) return 1;
     let tabIndex1 = tab1.tabIndex;
@@ -541,51 +541,49 @@ function doMouseUp(eventData) {
     $(this).removeClass("pressed");
 }
 
-function doVisitSelectedURL() {
+async function doVisitSelectedURL() {
     if (selectedIndex < 0 || selectedIndex >= matchedItems.length) {
         return;
     }
     var target = items[matchedItems[selectedIndex]];
     // target: tab.title, tab.url, window.id, tab.id, tab.index
-    var windowId = target.windowID;
-    var tabId = target.tabID;
+    var windowId = target.windowId;
+    var tabId = target.tabId;
+    await finishVisitingSelectedURL(windowId, tabId);
+}
 
-    const getCurrentErr = function(err) {
-        console.log("tabhunter: Error getting current window: " + err);
-    };
-    const getCurrentCont = function(windowInfo) {
-        if (windowInfo.id != windowId) {
-            const showWindowErr = function(err) {
-                console.log("tabhunter: Error showing current window: " + err);
-            };
-            const showWindowCont = function(windowInfo) {
-                if (closeOnGo) {
-                    close();
-                }
-            }
-            const updateInfo = { focused: true, drawAttention: true };
-            if (windowInfo.state == "minimized") {
-                updateInfo.state = "normal";
-            }
-            browser.windows.update(target.windowID, updateInfo).then(showWindowCont, showWindowErr);
-        } else {
-            if (closeOnGo) {
-                close();
-            }
-        }
-    };
-
-    const showTabErr = function(err) {
-        console.log("tabhunter: Error showing tab id " + tabId + ": " + err);
-    };
-    const showTabCont = function(tab) {
-        browser.windows.getCurrent().then(getCurrentCont, getCurrentErr);
-    };
-    const showTab = function() {
+async function finishVisitingSelectedURL(windowId, tabId) {
+    try {
         var updateProperties = {active: true} ; // firefox doesn't do:, selected: true}
-        browser.tabs.update(tabId, updateProperties).then(showTabCont, showTabErr);
-    };
-    showTab();
+        await browser.tabs.update(tabId, updateProperties);
+    } catch(ex) {
+        console.log(`tabhunter: Error showing tab id ${tabId}: ${ex}`);
+        return;
+    }
+    let windowInfo;
+    try {
+        windowInfo = await browser.windows.getCurrent();
+    } catch(ex) {
+        console.log(`tabhunter: error getting current window (??): ${ex}`);
+        return;
+    }
+    if (windowInfo.id != windowId) {
+        const updateInfo = { focused: true, drawAttention: true };
+        if (windowInfo.state == "minimized") {
+            updateInfo.state = "normal";
+        }
+        try {
+            await browser.windows.update(windowId, updateInfo)
+        } catch(ex) {
+            console.log(`tabhunter: Error normalizing minimized window: ${ex}`);
+            return;
+        }
+    } else {
+        // This should really be in one file and the globals moved to instances of a selection class
+        if (true) { // if (closeOnGo) {
+            close();
+        }
+    }
 }
 
 function processArrowKey(event) {
@@ -704,6 +702,11 @@ function processArrowKey_aux(event) {
 }
 
 function onListItemClick(event) {
+    console.log(`QQQ: >>onListItemClick`);
+    if (selectedTab.id == PANEL_TAB_GROUPS && thColorpicker && thColorpicker.showingGroups()) {
+        console.log(`QQQ: clicked on a group name!!\n\n`);
+        return
+    }
     var i = event.target.visibleIndex;
     if (i === undefined) {
         console.log(`QQQ: No visibleIndex for target ${event.target.nodeName}`);
@@ -743,8 +746,11 @@ function allowAll() {
     return true;
 }
 
-function pluralize(array, name, pluralizer) {
+function pluralizeArray(array, name, pluralizer) {
     if (!array) array = [];
+    if (pluralizer == "s") {
+        return pluralize(array.length, name);
+    }
     if (array.length != 1) {
         name += pluralizer;
     }
@@ -858,7 +864,7 @@ function compilePattern(pattern) {
         if (m) {
             let winNum = parseInt(m[2], 10);
             winFnParts.push(function(item) {
-                return windowCounter.index(item.windowID) == winNum;
+                return windowCounter.index(item.windowId) == winNum;
             });
             if (m[3] !== undefined) {
                 let [startTabNum, endTabNum] = m[3].split('-', 2);
@@ -1044,7 +1050,7 @@ ListBuilder.prototype = {
             var el = document.createElement("li");
             if (sortBy == compareByWindowTab) {
                 // Add 1 because not all tabhunter users are proggers
-                el.textContent = `[${windowCounter.index(item.windowID)}:${item.tabIndex + 1}] `;
+                el.textContent = `[${windowCounter.index(item.windowId)}:${item.tabIndex + 1}] `;
             } else {
                 el.textContent = '';
             }
@@ -1239,7 +1245,7 @@ function onTablistDragOver(event) {
 }
 
 function tabsFromItems(items) {
-    return items.map((item) => item.tabID);
+    return items.map((item) => item.tabId);
 }
 
 function moveTabsToAnotherTab(actualIndices, targetIndex, targetTabInfo) {
@@ -1251,7 +1257,7 @@ function moveTabsToAnotherTab(actualIndices, targetIndex, targetTabInfo) {
 }
 
 async function moveTabsToAnotherTabAux(actualIndices, targetIndex, targetTabInfo, result) {
-    let targetWindowID = targetTabInfo.windowID;
+    let targetWindowID = targetTabInfo.windowId;
     var tabItems = actualIndices.map((index) => items[index]);
     let tabIDs = tabsFromItems(tabItems);
     let moveProperties = { windowId: targetWindowID,
@@ -1264,7 +1270,7 @@ async function moveTabsToAnotherTabAux(actualIndices, targetIndex, targetTabInfo
     }
 
     var targetWindowIndex = windowCounter.index(targetWindowID);
-    let startOfTargetWindowIndex = tabItems.findIndex((item) => windowCounter.index(item.windowID) >= targetWindowIndex);
+    let startOfTargetWindowIndex = tabItems.findIndex((item) => windowCounter.index(item.windowId) >= targetWindowIndex);
     if (startOfTargetWindowIndex == -1) {
         // no source tabs on target tab's window: tab.move handles this fine
         await browser.tabs.move(tabIDs, moveProperties);
@@ -1283,8 +1289,8 @@ async function moveTabsToAnotherTabAux(actualIndices, targetIndex, targetTabInfo
     // numberOfWindowTabsBeforeTarget = 3 - 1 == 2
 
     let postTargetTabIndex = tabItems.slice(startOfTargetWindowIndex).
-       findIndex((item) => (windowCounter.index(item.windowID) > targetWindowIndex ||
-                            (windowCounter.index(item.windowID) == targetWindowIndex &&
+       findIndex((item) => (windowCounter.index(item.windowId) > targetWindowIndex ||
+                            (windowCounter.index(item.windowId) == targetWindowIndex &&
                              item.tabIndex >= targetIndex)));
     let numberOfWindowTabsBeforeTarget = (postTargetTabIndex == -1 ?
                                           tabItems.length - startOfTargetWindowIndex :
@@ -1483,7 +1489,7 @@ function doCloseTabsButton() {
     }
     doRemoveFromList(selectedItems, function() {
             let tabIds = selectedItems.map(function(selectedItem) {
-                    return items[selectedItem.actualIndex].tabID;
+                    return items[selectedItem.actualIndex].tabId;
                 });
             let removeTabError = function(err) {
                 let msg = "Error removing tab: ";
@@ -1604,11 +1610,11 @@ async function prepareForSearching() {
     for (let i = matchedItems.length - 1; i >= 0; i -= 1) {
         let index = matchedItems[i];
         let item = items[index];
-        let tabID = item.tabID;
+        let tabId = item.tabId;
         if (item.discarded) {
             matchedItems.splice(i, 1);
             continue;
-        } else if (tabsWithText.has(tabID)) {
+        } else if (tabsWithText.has(tabId)) {
             // nothing to do
             continue;
         }
@@ -1625,22 +1631,22 @@ async function prepareForSearching() {
             matchedItems.splice(i, 1);
             continue;
         }
-        let tab = await mainObj.tabs.get(tabID);
+        let tab = await mainObj.tabs.get(tabId);
         if (tab.status == "unloaded") {
             matchedItems.splice(i, 1);
             continue;
         }
         try {
 <% if ENV['TARGET'] == 'firefox' %>
-            await browser.tabs.executeScript(tabID, { file: "/content/matchText.js",
+            await browser.tabs.executeScript(tabId, { file: "/content/matchText.js",
                             runAt: "document_end"} );
 <% else %>
             await chrome.scripting.executeScript({
-                        target: { tabId: tabID},
+                        target: { tabId: tabId},
                         files: ["/content/matchText.js"]
                     });
 <% end %>
-            tabIDsForSearching.unshift([tabID, index]);
+            tabIDsForSearching.unshift([tabId, index]);
         } catch(ex) {
             matchedItems.splice(i, 1);
             if (ex.toString().indexOf("Missing host permission for the tab") == -1) {
@@ -1726,8 +1732,8 @@ TabChanger.prototype = {
 function discardTheTabs() {
     var selectedItems = getSelectedItemsJQ();
     var selectedActualIndices = selectedItems.map(function(elt) { return elt.actualIndex });
-    var actualItems = selectedActualIndices.map((i) => items[i]).filter((item) => !item.discarded && item.tabID != g_activeTab);
-    var tabIDs = actualItems.map((item) => item.tabID);
+    var actualItems = selectedActualIndices.map((i) => items[i]).filter((item) => !item.discarded && item.tabId != g_activeTab);
+    var tabIDs = actualItems.map((item) => item.tabId);
     if (tabIDs.length == 0) {
         let s = "All selected items are already discarded";
         setStatusBarMessage(s);
@@ -1751,9 +1757,9 @@ function discardTheTabs() {
     }
     browser.tabs.discard(tabIDs).then(discardTabOK, discardTabError);
 <% else %>
-    // chrome 159 - 12/26 - tabs.discard still takes only one tabID at a time
-    new TabChanger(tabIDs, "discard", function(tabID, onResolve, onReject) {
-        browser.tabs.discard(tabID, onResolve)
+    // chrome 159 - 12/26 - tabs.discard still takes only one tabId at a time
+    new TabChanger(tabIDs, "discard", function(tabId, onResolve, onReject) {
+        browser.tabs.discard(tabId, onResolve)
     }, actualItems).next();
 <% end %>
 }
@@ -1762,14 +1768,14 @@ function activateTheTabs() {
     var selectedItems = getSelectedItemsJQ();
     var selectedActualIndices = selectedItems.map(function(elt) { return elt.actualIndex });
     var actualItems = selectedActualIndices.map((i) => items[i]).filter((item) => item.discarded);
-    var tabIDs = actualItems.map((item) => item.tabID);
+    var tabIDs = actualItems.map((item) => item.tabId);
     if (tabIDs.length == 0) {
         let s = "All selected items are already activated";
         setStatusBarMessage(s)
         console.log("Tabhunter: " + s);
     } else {
-        new TabChanger(tabIDs, "activate", function(tabID, onResolve, onReject) {
-              browser.tabs.reload(tabID).
+        new TabChanger(tabIDs, "activate", function(tabId, onResolve, onReject) {
+              browser.tabs.reload(tabId).
                 then(onResolve).
                 catch(onReject);
               }, actualItems).next();
@@ -1780,14 +1786,14 @@ function doReloadTabs() {
     var selectedItems = getSelectedItemsJQ();
     var selectedActualIndices = selectedItems.map(function(elt) { return elt.actualIndex });
     var actualItems = selectedActualIndices.map((i) => items[i]);
-    var tabIDs = actualItems.map((item) => item.tabID);
+    var tabIDs = actualItems.map((item) => item.tabId);
     if (tabIDs.length == 0) {
         let s = "No selected items to reload";
         setStatusBarMessage(s)
         console.log("Tabhunter: " + s);
     } else {
-        new TabChanger(tabIDs, "reload", function(tabID, onResolve, onReject) {
-                browser.tabs.reload(tabID, { bypassCache: true }).
+        new TabChanger(tabIDs, "reload", function(tabId, onResolve, onReject) {
+                browser.tabs.reload(tabId, { bypassCache: true }).
                 then(onResolve).
                 catch(onReject);
               }, actualItems).next();
@@ -1812,7 +1818,7 @@ function doMoveToWindowButton() {
     });
     let selectedItems = getSelectedItemsJQ();
     let itemsToMove = selectedItems.map(function(selectedItem) { return items[selectedItem.actualIndex]; });
-    let tabIds = itemsToMove.map(function(item) { return item.tabID; });
+    let tabIds = itemsToMove.map(function(item) { return item.tabId; });
 
     browser.tabs.move(tabIds,
                       {windowId: parseInt(targetWindowID, 10),
@@ -2011,9 +2017,9 @@ Searcher.prototype = {
                 });
             return;
         }
-        let [tabID, actualIndex] = this.tabIDsForSearching[i];
-        let payload = { matchedItemIndex: i, actualIndex: actualIndex, tabID: tabID, pattern: this.pattern };
-        let response = browser.tabs.sendMessage(tabID, payload);
+        let [tabId, actualIndex] = this.tabIDsForSearching[i];
+        let payload = { matchedItemIndex: i, actualIndex: actualIndex, tabId: tabId, pattern: this.pattern };
+        let response = browser.tabs.sendMessage(tabId, payload);
         response.then((message) => {
                 if (!message.result) {
                     let actualIndex = message.actualIndex;
@@ -2030,7 +2036,7 @@ Searcher.prototype = {
                         }
                     }
                 } else {
-                    this.successesByTabID.add(message.tabID);
+                    this.successesByTabID.add(message.tabId);
                     let item = Array.from(tablist.childNodes).find((item) => item.actualIndex == actualIndex);
                     if (item) {
                         item.classList.add('selectedFade');
@@ -2619,6 +2625,7 @@ $(document).ready(async function() {
     console.table(window.tabhunter.modules.tabdata);
     // await waitForDefined(() => window.tabhunter.modules.tabdata.getTabs !== undefined, 1000);
     await waitForDefined(() => window.tabhunter.modules.groupdata !== undefined, 1000);
+    await waitForDefined(() => thColorpicker !== undefined, 1000);
     console.log(`QQQ -thMain.init();`);
     await thMain.init2();
     console.log(`QQQ +thMain.init();`);
